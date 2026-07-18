@@ -1,0 +1,619 @@
+/* Disable user selection across the entire app for a native look */
+* {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Allow text selection in input fields and textareas */
+input, textarea, pre, code {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* Custom app frame styling */
+html, body {
+  height: 100vh;
+  background-color: #212529 !important;
+}
+
+html, body, #main-container {
+  margin: 0;
+  padding: 0;
+  overflow: hidden !important;
+  -ms-overflow-style: none !important;
+  scrollbar-width: none !important;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+#main-container::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+body {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+}
+
+#titlebar {
+  height: 32px;
+  min-height: 32px;
+  user-select: none;
+  background-color: #212529 !important;
+  cursor: default !important;
+}
+
+/* Style Titlebar Control Buttons to look clean and native */
+.titlebar-controls {
+  height: 32px;
+  position: relative;
+  z-index: 9999 !important;
+}
+
+.titlebar-controls button {
+  width: 46px !important;
+  height: 32px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  border: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background-color: transparent !important;
+  color: #adb5bd !important;
+  font-size: 0.75rem !important;
+  box-shadow: none !important;
+  cursor: default !important;
+  transition: background-color 0.2s, color 0.15s;
+}
+
+#titlebar-close {
+  color: #ffffff !important;
+}
+
+#titlebar-close:hover {
+  background-color: #cc0000 !important;
+  color: white !important;
+}
+
+#titlebar-close:active {
+  background-color: #990000 !important;
+  color: white !important;
+}
+
+/* Active brightness style for all buttons — reduced to avoid washing out the ripple */
+button:active, .btn:active {
+  filter: brightness(0.8) !important;
+}
+
+html {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+}
+
+html:hover {
+  scrollbar-color: rgba(255, 255, 255, 0.6) transparent;
+}
+
+/* ============================================
+   Hero Title Character Animation. Do not change or modify any of these!
+   ============================================ */
+
+#hero-title {
+  display: inline-flex;
+  cursor: default;
+}
+
+#hero-title .char {
+  display: inline-block;
+  color: #fff;
+  font-family: inherit;
+  transition: all 0.2s ease;
+  will-change: color, transform, text-shadow;
+}
+
+@keyframes activeBounceRotate {
+  0%, 100% {
+    margin-top: 0rem;
+    color: #fff;
+  }
+  50% {
+    margin-top: -0.4rem;
+    color: #727272;
+  }
+}
+
+#hero-title .char {
+  display: inline-block;
+  transform-origin: center;
+  transform: scale(1) rotate(0deg);
+  margin-top: 0rem;
+  transition: 
+    all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+#hero-title .char.active {
+  color: #fff;
+  transform: rotate(-5deg);
+  font-size: 6.3rem;
+  animation: activeBounceRotate 1.2s ease-in-out infinite;
+}
+
+#main-container {
+  flex: 1;
+  overflow: hidden !important;
+  position: relative;
+  max-width: none !important;
+  width: 100% !important;
+}
+
+/* Custom Slide + Fade Transition Panels */
+.view-panel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  transition: all 0.35s cubic-bezier(.17,-0.06,0,.99), opacity 230ms ease-out;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Default hidden state */
+.view-panel.d-none {
+  display: none !important;
+}
+
+/* Active visible state */
+.view-panel.active {
+  opacity: 1;
+  transform: translateX(0) !important;
+  pointer-events: auto;
+}
+
+/* Outgoing view (moving left) */
+.view-panel.exit-left {
+  opacity: 0;
+  transform: translateX(-30%);
+  pointer-events: none;
+}
+
+/* Incoming view (entering from right) */
+.view-panel.enter-right {
+  opacity: 0;
+  transform: translateX(30%);
+  pointer-events: none;
+}
+
+/* Outgoing view (moving right) */
+.view-panel.exit-right {
+  opacity: 0;
+  transform: translateX(30%);
+  pointer-events: none;
+}
+
+/* Incoming view (entering from left) */
+.view-panel.enter-left {
+  opacity: 0;
+  transform: translateX(-30%);
+  pointer-events: none;
+}
+
+/* ============================================
+   Material Design 2 Ripple Effect
+   ============================================ */
+
+.ripple-container {
+  position: relative;
+  overflow: hidden;
+}
+
+/* Hover state — persistent surface wash */
+.ripple-container::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-color: rgba(255, 255, 255, 0.08);
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  pointer-events: none;
+  border-radius: inherit;
+}
+
+.ripple-container:hover::before {
+  opacity: 1;
+}
+
+/* Danger buttons — slightly brighter hover wash */
+.btn-danger.ripple-container:hover::before {
+  background-color: rgba(255, 180, 180, 0.12);
+}
+
+/* Ripple circle — painted on press, faded on release via JS transitions */
+.ripple-effect {
+  position: absolute;
+  border-radius: 50%;
+  /* Prevent inheriting parent opacity (e.g. .btn-close uses opacity: 0.5) */
+  opacity: 1;
+  background-color: rgba(255, 255, 255, 1);
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.4'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 80px 80px;
+  filter: blur(2px);
+  will-change: transform, opacity;
+  pointer-events: none;
+  /* transform and opacity set dynamically by JS */
+}
+
+/* ============================================
+   Variant-Specific Ripple Tints
+   ============================================ */
+
+.btn-danger .ripple-effect {
+  background-color: rgba(255, 180, 180, 0.50);
+}
+
+.btn-outline-primary .ripple-effect,
+.btn-outline-secondary .ripple-effect,
+.btn-outline-warning .ripple-effect,
+.btn-outline-danger .ripple-effect,
+.btn-outline-light .ripple-effect,
+.btn-outline-info .ripple-effect,
+.btn-outline-success .ripple-effect {
+  background-color: rgba(255, 255, 255, 0.25);
+}
+
+.btn-secondary .ripple-effect {
+  background-color: rgba(255, 255, 255, 0.28);
+}
+
+.btn-link .ripple-effect {
+  background-color: rgba(255, 255, 255, 0.18);
+}
+
+/* Segmented control options get a subtler ripple tint */
+.segmented-option .ripple-effect {
+  background-color: rgba(255, 255, 255, 0.22);
+}
+
+/* Accordion and list-group items use the default white ripple */
+
+/* ============================================
+   Segmented Control (Video / Audio toggle with sliding pill)
+   ============================================ */
+
+.segmented-input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.segmented-control {
+  position: relative;
+  display: flex;
+  height: 44px;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.segmented-option {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 2;
+  font-size: 0.95rem;
+  color: rgba(255, 255, 255, 0.5);
+  transition: color 0.22s cubic-bezier(.17,-0.06,0,.99);
+  user-select: none;
+  -webkit-user-select: none;
+  position: relative;
+  overflow: hidden;
+}
+
+.segmented-option:hover {
+  color: rgba(255, 255, 255, 0.75);
+}
+
+/* Active option — text turns white */
+#format-selection-container:has(#fmt-video:checked) .segmented-option[for="fmt-video"],
+#format-selection-container:has(#fmt-audio:checked) .segmented-option[for="fmt-audio"] {
+  color: #fff;
+}
+
+/* The sliding blue background pill */
+.segmented-slider {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc(50% - 4px);
+  background: var(--bs-primary, #0d6efd);
+  border-radius: 7px;
+  z-index: 1;
+  transition: transform 0.5s cubic-bezier(0.34, 1.25, 0.64, 1);
+  will-change: transform;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+  pointer-events: none;
+}
+
+/* Slide to the right when Audio is selected */
+#format-selection-container:has(#fmt-audio:checked) .segmented-slider {
+  transform: translateX(calc(100% + 2px));
+}
+
+/* ============================================
+   Download Morph Transitions
+   ============================================ */
+
+/* Elements leaving the view (fade + slide up with scale) */
+.morph-exit {
+  transition: opacity 0.28s cubic-bezier(.17,-0.06,0,.99),
+              transform 0.28s cubic-bezier(.17,-0.06,0,.99),
+              margin-bottom 0.28s cubic-bezier(.17,-0.06,0,.99) !important;
+  opacity: 0 !important;
+  transform: translateY(-16px) !important;
+  margin-bottom: 0 !important;
+  pointer-events: none !important;
+}
+
+/* Elements entering the view (fade + slide up) */
+.morph-enter-prep {
+  opacity: 0;
+  transform: translateY(18px);
+}
+
+.morph-enter-active {
+  transition: opacity 0.32s cubic-bezier(0.2, 0, 0, 1),
+              transform 0.32s cubic-bezier(0.2, 0, 0, 1) !important;
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Heading compact — smaller, shifted up */
+.morph-heading-exit {
+  transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+              transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+              margin-bottom 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  opacity: 0 !important;
+  transform: translateY(-24px) !important;
+  margin-bottom: 0 !important;
+}
+
+.morph-subtitle-exit {
+  transition: opacity 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+              transform 0.25s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  opacity: 0 !important;
+  transform: translateY(-16px) !important;
+}
+
+/* Browser search button exits downward (it's at the bottom of the viewport).
+   Includes translateX(-50%) to preserve Bootstrap's translate-middle-x centering. */
+.morph-search-exit {
+  transition: opacity 0.28s cubic-bezier(0.4, 0, 0.2, 1),
+              transform 0.28s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  opacity: 0 !important;
+  transform: translate(-50%, 24px) !important;
+  pointer-events: none !important;
+}
+
+.morph-search-enter-prep {
+  opacity: 0;
+  transform: translate(-50%, 24px);
+}
+
+.morph-search-enter-active {
+  transition: opacity 0.32s cubic-bezier(0.2, 0, 0, 1),
+              transform 0.32s cubic-bezier(0.2, 0, 0, 1) !important;
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* Button morph wrapper — uses flex for consistent button sizing */
+.btn-morph-wrapper {
+  margin-bottom: 1rem;
+}
+
+.btn-morph-wrapper .btn {
+  width: 100%;
+  transition: opacity 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+              transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Progress bar fade-in */
+.morph-progress-prep {
+  opacity: 0;
+  transform: translateY(12px);
+}
+
+.morph-progress-active {
+  transition: opacity 0.35s cubic-bezier(0.2, 0, 0, 1),
+              transform 0.35s cubic-bezier(0.2, 0, 0, 1) !important;
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Log accordion fade-in */
+.morph-log-prep {
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+.morph-log-active {
+  transition: opacity 0.3s cubic-bezier(0.2, 0, 0, 1),
+              transform 0.3s cubic-bezier(0.2, 0, 0, 1) !important;
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ============================================
+   Material 2 Dropdown Menu (overlay on Bootstrap select)
+   ============================================ */
+
+.md2-wrap {
+  position: relative;
+}
+
+/* The select itself keeps full Bootstrap styling */
+.md2-wrap select.form-select {
+  cursor: pointer;
+}
+
+/* Dropdown menu — 8dp elevation per MD2 spec */
+.md2-wrap .md2-menu {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 2px);
+  z-index: 1050;
+  background: #2c3034;
+  border-radius: 4px;
+  box-shadow: 0 5px 5px -3px rgba(0,0,0,0.2),
+              0 8px 10px 1px rgba(0,0,0,0.14),
+              0 3px 14px 2px rgba(0,0,0,0.12);
+  opacity: 0;
+  transform: scaleY(0.7) translateY(-8px);
+  transform-origin: top center;
+  pointer-events: none;
+  transition: opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+              transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.md2-wrap.md2-open .md2-menu {
+  opacity: 1;
+  transform: scaleY(1) translateY(0);
+  pointer-events: auto;
+}
+
+/* Menu items */
+.md2-item {
+  padding: 12px 16px;
+  font-size: 0.95rem;
+  color: rgba(255, 255, 255, 0.87);
+  cursor: pointer;
+  transition: background 0.15s ease;
+  display: flex;
+  align-items: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.md2-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.md2-item:active {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.md2-item[aria-selected="true"] {
+  color: var(--bs-primary, #0d6efd);
+  font-weight: 500;
+}
+
+/* Ripple on menu items */
+.md2-item .ripple-effect {
+  background-color: rgba(255, 255, 255, 0.15);
+}
+
+/* ============================================
+   Centered and custom animation for Modals
+   ============================================ */
+.modal.fade .modal-dialog {
+  transform: scale(1.5);
+  opacity: 0;
+  transition: transform 0.3s cubic-bezier(.09,.16,0,.99), opacity 0.2s linear;
+}
+
+.modal.show .modal-dialog {
+  transform: scale(1);
+  opacity: 1;
+}
+
+/* Override Bootstrap list-group flex behavior to prevent height collapsing */
+#picker-folder-list {
+  display: block !important;
+}
+
+/* Increase folder picker item height and spacing */
+#picker-folder-list .list-group-item {
+  font-size: 1.1rem;
+}
+
+/* Set custom folder picker height to fixed 80% of window height with a sensible min-height */
+#customFolderPickerModal .modal-dialog {
+  max-width: 500px;
+  display: flex;
+  align-items: center;
+  min-height: calc(100% - 3.5rem);
+}
+
+#customFolderPickerModal .modal-content {
+  height: 80vh !important;
+  min-height: 480px !important;
+  max-height: 80vh !important;
+  display: flex;
+  flex-direction: column;
+}
+
+#customFolderPickerModal .modal-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+#customFolderPickerModal #picker-folder-list {
+  flex: 1;
+  overflow-y: auto !important;
+  max-height: none !important;
+  min-height: 250px;
+}
+
+.modal-header {
+  height: 3rem;
+}
+
+#picker-path-input-container {
+  height: 2.3rem;
+  flex-wrap: nowrap;
+}
+
+.modal-footer {
+  max-height: 3rem;
+  padding: 0.1rem;
+}
+.modal-footer .btn {
+  height: 2rem;
+  padding: 0.1rem 1rem;
+}
+
+@keyframes delayedFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.delayed-loader {
+  opacity: 0;
+  animation: delayedFadeIn 300ms ease-in-out forwards;
+  animation-delay: 500ms;
+}
+
+#titlebar-back {
+  transition: background-color 0.2s linear, color 0.2s linear, opacity 0.25s ease-out; 
+}
+
+#titlebar-back:hover {
+  transition: none !important; 
+}

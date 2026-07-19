@@ -15,6 +15,8 @@ let isNavigating = false;
 
 // Config state with LocalStorage defaults
 let customDir = localStorage.getItem("lullaby_custom_dir") || "";
+let customAudioDir = localStorage.getItem("lullaby_custom_audio_dir") || "";
+let useSameDir = localStorage.getItem("lullaby_use_same_dir") !== "false";
 let resolution = localStorage.getItem("lullaby_resolution") || "best";
 let downloadSubs = localStorage.getItem("lullaby_download_subs") === "true";
 let bypassGeo = localStorage.getItem("lullaby_bypass_geo") === "true";
@@ -46,6 +48,7 @@ let checkUpdatesStartup = localStorage.getItem("lullaby_check_updates_startup") 
 // Custom folder picker state
 let pickerPath = "";
 let parentPath = null;
+let pickerTarget = "video";
 
 window.addEventListener("DOMContentLoaded", async () => {
   // Bind custom titlebar controls
@@ -283,6 +286,9 @@ window.addEventListener("DOMContentLoaded", async () => {
   btnMoreOptions.addEventListener("click", () => {
     // Sync UI elements with current settings state
     document.getElementById("custom-dir-input").value = customDir;
+    document.getElementById("custom-audio-dir-input").value = customAudioDir;
+    document.getElementById("use-same-dir-check").checked = useSameDir;
+    updateAudioDirDisabledState();
     document.getElementById("resolution-select").value = resolution;
     document.getElementById("download-subs-check").checked = downloadSubs;
     document.getElementById("bypass-geo-check").checked = bypassGeo;
@@ -354,8 +360,26 @@ window.addEventListener("DOMContentLoaded", async () => {
 
   // Choose custom directory button
   document.getElementById("btn-choose-dir").addEventListener("click", () => {
+    pickerTarget = "video";
     loadFolderPicker(customDir);
     customFolderPickerModal.show();
+  });
+
+  // Choose custom audio directory button
+  document.getElementById("btn-choose-audio-dir").addEventListener("click", () => {
+    pickerTarget = "audio";
+    loadFolderPicker(customAudioDir);
+    customFolderPickerModal.show();
+  });
+
+  // Toggle audio directory when checkbox changes
+  document.getElementById("use-same-dir-check").addEventListener("change", updateAudioDirDisabledState);
+
+  // Sync audio directory input with video directory input if checkbox is checked
+  document.getElementById("custom-dir-input").addEventListener("input", () => {
+    if (document.getElementById("use-same-dir-check").checked) {
+      document.getElementById("custom-audio-dir-input").value = document.getElementById("custom-dir-input").value;
+    }
   });
 
   // Up navigator inside picker
@@ -380,8 +404,17 @@ window.addEventListener("DOMContentLoaded", async () => {
 
   // Confirm folder pick selection
   document.getElementById("btn-picker-confirm").addEventListener("click", () => {
-    document.getElementById("custom-dir-input").value = pickerPath;
-    customDir = pickerPath;
+    if (pickerTarget === "video") {
+      document.getElementById("custom-dir-input").value = pickerPath;
+      customDir = pickerPath;
+      if (document.getElementById("use-same-dir-check").checked) {
+        document.getElementById("custom-audio-dir-input").value = pickerPath;
+        customAudioDir = pickerPath;
+      }
+    } else {
+      document.getElementById("custom-audio-dir-input").value = pickerPath;
+      customAudioDir = pickerPath;
+    }
     customFolderPickerModal.hide();
   });
 
@@ -588,9 +621,26 @@ window.addEventListener("DOMContentLoaded", async () => {
   }
 });
 
+function updateAudioDirDisabledState() {
+  const useSame = document.getElementById("use-same-dir-check").checked;
+  const audioInput = document.getElementById("custom-audio-dir-input");
+  const audioBtn = document.getElementById("btn-choose-audio-dir");
+  if (useSame) {
+    audioInput.disabled = true;
+    audioBtn.disabled = true;
+    audioInput.value = document.getElementById("custom-dir-input").value;
+  } else {
+    audioInput.disabled = false;
+    audioBtn.disabled = false;
+    audioInput.value = customAudioDir;
+  }
+}
+
 function saveOptionsData() {
   // Save UI elements state to settings variables
   customDir = document.getElementById("custom-dir-input").value.trim();
+  customAudioDir = document.getElementById("custom-audio-dir-input").value.trim();
+  useSameDir = document.getElementById("use-same-dir-check").checked;
   resolution = document.getElementById("resolution-select").value;
   downloadSubs = document.getElementById("download-subs-check").checked;
   bypassGeo = document.getElementById("bypass-geo-check").checked;
@@ -606,6 +656,8 @@ function saveOptionsData() {
 
   // Persist variables in LocalStorage
   localStorage.setItem("lullaby_custom_dir", customDir);
+  localStorage.setItem("lullaby_custom_audio_dir", customAudioDir);
+  localStorage.setItem("lullaby_use_same_dir", useSameDir);
   localStorage.setItem("lullaby_resolution", resolution);
   localStorage.setItem("lullaby_download_subs", downloadSubs);
   localStorage.setItem("lullaby_bypass_geo", bypassGeo);
@@ -624,6 +676,8 @@ function resetAllOptions() {
   // Default values
   const defaults = {
     customDir: "",
+    customAudioDir: "",
+    useSameDir: true,
     resolution: "best",
     downloadSubs: false,
     bypassGeo: false,
@@ -640,6 +694,8 @@ function resetAllOptions() {
 
   // Reset in-memory variables
   customDir = defaults.customDir;
+  customAudioDir = defaults.customAudioDir;
+  useSameDir = defaults.useSameDir;
   resolution = defaults.resolution;
   downloadSubs = defaults.downloadSubs;
   bypassGeo = defaults.bypassGeo;
@@ -655,6 +711,9 @@ function resetAllOptions() {
 
   // Reset UI elements
   document.getElementById("custom-dir-input").value = defaults.customDir;
+  document.getElementById("custom-audio-dir-input").value = defaults.customAudioDir;
+  document.getElementById("use-same-dir-check").checked = defaults.useSameDir;
+  updateAudioDirDisabledState();
   document.getElementById("resolution-select").value = defaults.resolution;
   document.getElementById("download-subs-check").checked = defaults.downloadSubs;
   document.getElementById("bypass-geo-check").checked = defaults.bypassGeo;
@@ -678,6 +737,8 @@ function resetAllOptions() {
 
   // Clear all localStorage keys (except tool install URLs cleared below)
   localStorage.removeItem("lullaby_custom_dir");
+  localStorage.removeItem("lullaby_custom_audio_dir");
+  localStorage.removeItem("lullaby_use_same_dir");
   localStorage.removeItem("lullaby_resolution");
   localStorage.removeItem("lullaby_download_subs");
   localStorage.removeItem("lullaby_bypass_geo");
@@ -1309,11 +1370,15 @@ async function triggerDownload() {
     }
   });
 
+  const activeDir = formatType === "audio" 
+    ? (useSameDir ? customDir : customAudioDir)
+    : customDir;
+
   // Build backend payload config
   const config = {
     url,
     format_type: formatType,
-    custom_dir: customDir || null,
+    custom_dir: activeDir || null,
     resolution: resolution || null,
     download_subs: downloadSubs,
     bypass_geo: bypassGeo,

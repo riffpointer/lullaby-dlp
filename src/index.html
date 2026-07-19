@@ -151,13 +151,29 @@
       <!-- Options Scrollable Container -->
       <div class="flex-grow-1 overflow-y-auto p-4 d-flex justify-content-center align-items-start">
         <div class="w-100" style="max-width: 500px;">
-          <!-- Custom Directory -->
+          <!-- Video Directory -->
           <div class="mb-3">
-            <label for="custom-dir-input" class="form-label">Output Directory</label>
+            <label for="custom-dir-input" class="form-label">Video Output Directory</label>
             <div class="input-group">
               <input type="text" class="form-control" id="custom-dir-input"
                 placeholder="Leave empty for default Downloads">
               <button class="btn btn-outline-secondary" type="button" id="btn-choose-dir">Choose</button>
+            </div>
+          </div>
+          <!-- Same directory checkbox -->
+          <div class="form-check mb-3">
+            <input class="form-check-input" type="checkbox" id="use-same-dir-check">
+            <label class="form-check-label" for="use-same-dir-check">
+              Use same directory for audio downloads
+            </label>
+          </div>
+          <!-- Audio Directory -->
+          <div id="audio-dir-container" class="mb-3">
+            <label for="custom-audio-dir-input" class="form-label">Audio Output Directory</label>
+            <div class="input-group">
+              <input type="text" class="form-control" id="custom-audio-dir-input"
+                placeholder="Leave empty for default Downloads">
+              <button class="btn btn-outline-secondary" type="button" id="btn-choose-audio-dir">Choose</button>
             </div>
           </div>
           <!-- Quality limit — Bootstrap select + Material menu -->
@@ -744,7 +760,7 @@
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <div class="modal-body">
-          <p class="mb-0">This will reset all yt-dlp options and the output directory to their default values. Tool install locations will not be affected.</p>
+          <p class="mb-0">This will reset all yt-dlp options and the output directories to their default values. Tool install locations will not be affected.</p>
         </div>
         <div class="modal-footer justify-content-between">
           <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>

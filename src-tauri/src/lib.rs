@@ -10,7 +10,7 @@ fn cancel_download() -> Result<(), String> {
         #[cfg(target_os = "windows")]
         {
             let _ = std::process::Command::new("taskkill")
-                .args(&["/F", "/T", "/PID", &pid.to_string()])
+                .args(["/F", "/T", "/PID", &pid.to_string()])
                 .output();
         }
         #[cfg(not(target_os = "windows"))]
@@ -133,13 +133,11 @@ fn copy_ffmpeg_binaries(extract_dir: &std::path::Path, tools_dir: &std::path::Pa
     // Walk one level deep to find the bin/ folder (e.g. ffmpeg-7.1-essentials_build/bin/)
     let mut bin_dir = None;
     if let Ok(entries) = std::fs::read_dir(extract_dir) {
-        for entry in entries {
-            if let Ok(entry) = entry {
-                let candidate = entry.path().join("bin");
-                if candidate.exists() && candidate.is_dir() {
-                    bin_dir = Some(candidate);
-                    break;
-                }
+        for entry in entries.flatten() {
+            let candidate = entry.path().join("bin");
+            if candidate.exists() && candidate.is_dir() {
+                bin_dir = Some(candidate);
+                break;
             }
         }
     }
@@ -181,7 +179,7 @@ fn run_curl_with_progress(
 
     // Run curl with --progress-bar (-#) and -L (follow redirects)
     let mut child = Command::new("curl")
-        .args(&["-L", "-#", "-o", dest_str, url])
+        .args(["-L", "-#", "-o", dest_str, url])
         .stdout(Stdio::null())
         .stderr(Stdio::piped())
         .spawn()
@@ -458,7 +456,7 @@ async fn install_tool(app_handle: tauri::AppHandle, name: String, custom_url: Op
             extract_dir.to_string_lossy()
         );
         let ps_output = std::process::Command::new("powershell")
-            .args(&["-NoProfile", "-Command", &ps_script])
+            .args(["-NoProfile", "-Command", &ps_script])
             .output()
             .map_err(|e| format!("Failed to extract: {}", e))?;
 
@@ -517,7 +515,7 @@ async fn install_tool(app_handle: tauri::AppHandle, name: String, custom_url: Op
             extract_dir.to_string_lossy()
         );
         let ps_output = std::process::Command::new("powershell")
-            .args(&["-NoProfile", "-Command", &ps_script])
+            .args(["-NoProfile", "-Command", &ps_script])
             .output()
             .map_err(|e| format!("Failed to extract: {}", e))?;
 
@@ -527,10 +525,7 @@ async fn install_tool(app_handle: tauri::AppHandle, name: String, custom_url: Op
         }
 
         // Copy binaries (the build folder has a version subdirectory like ffmpeg-7.1-essentials_build)
-        let copy_result = copy_ffmpeg_binaries(&extract_dir, &tools_dir);
-        if let Err(e) = copy_result {
-            return Err(e);
-        }
+        copy_ffmpeg_binaries(&extract_dir, &tools_dir)?;
 
         // Cleanup
         let _ = std::fs::remove_file(&temp_zip);
@@ -686,36 +681,34 @@ async fn download_video(
     // Spawn a thread to read output
     let reader_thread = std::thread::spawn(move || {
         let reader = BufReader::new(stdout);
-        for line in reader.lines() {
-            if let Ok(line) = line {
-                // Capture destination file path from yt-dlp output
-                let trimmed = line.trim();
-                if let Some(path) = trimmed.strip_prefix("[download] Destination: ") {
-                    let mut guard = dest_file_clone.lock().unwrap();
-                    *guard = Some(path.to_string());
-                } else if let Some(path) = trimmed.strip_prefix("[Merger] Merging formats into \"") {
-                    let path = path.trim_end_matches('"');
-                    let mut guard = dest_file_clone.lock().unwrap();
-                    *guard = Some(path.to_string());
-                } else if let Some(path) = trimmed.strip_prefix("[ExtractAudio] Destination: ") {
-                    let mut guard = dest_file_clone.lock().unwrap();
-                    *guard = Some(path.to_string());
-                }
+        for line in reader.lines().map_while(Result::ok) {
+            // Capture destination file path from yt-dlp output
+            let trimmed = line.trim();
+            if let Some(path) = trimmed.strip_prefix("[download] Destination: ") {
+                let mut guard = dest_file_clone.lock().unwrap();
+                *guard = Some(path.to_string());
+            } else if let Some(path) = trimmed.strip_prefix("[Merger] Merging formats into \"") {
+                let path = path.trim_end_matches('"');
+                let mut guard = dest_file_clone.lock().unwrap();
+                *guard = Some(path.to_string());
+            } else if let Some(path) = trimmed.strip_prefix("[ExtractAudio] Destination: ") {
+                let mut guard = dest_file_clone.lock().unwrap();
+                *guard = Some(path.to_string());
+            }
 
-                // Parse line and emit progress
-                if let Some(mut progress) = parse_progress_line(&line) {
-                    progress.message = line.clone();
-                    let _ = app_handle_clone.emit("download-progress", progress);
-                } else {
-                    let _ = app_handle_clone.emit("download-progress", ProgressPayload {
-                        percentage: 0.0,
-                        total_size: "".to_string(),
-                        speed: "".to_string(),
-                        eta: "".to_string(),
-                        status: "info".to_string(),
-                        message: line,
-                    });
-                }
+            // Parse line and emit progress
+            if let Some(mut progress) = parse_progress_line(&line) {
+                progress.message = line.clone();
+                let _ = app_handle_clone.emit("download-progress", progress);
+            } else {
+                let _ = app_handle_clone.emit("download-progress", ProgressPayload {
+                    percentage: 0.0,
+                    total_size: "".to_string(),
+                    speed: "".to_string(),
+                    eta: "".to_string(),
+                    status: "info".to_string(),
+                    message: line,
+                });
             }
         }
     });
@@ -883,7 +876,7 @@ fn open_file_location(path: String) -> Result<(), String> {
             .map_err(|e| format!("Failed to open Explorer: {}", e))?;
     } else if cfg!(target_os = "macos") {
         std::process::Command::new("open")
-            .args(&["-R", &path])
+            .args(["-R", &path])
             .spawn()
             .map_err(|e| format!("Failed to open Finder: {}", e))?;
     } else {
@@ -1013,8 +1006,8 @@ fn trigger_url_from_browser(app_handle: tauri::AppHandle, url: String) {
 }
 
 fn clean_unc_path(path: &str) -> String {
-    if path.starts_with(r"\\?\") {
-        path[4..].to_string()
+    if let Some(stripped) = path.strip_prefix(r"\\?\") {
+        stripped.to_string()
     } else {
         path.to_string()
     }
@@ -1042,25 +1035,23 @@ fn read_dir(path: String) -> Result<DirInfo, String> {
 
     let mut items = Vec::new();
     if let Ok(entries) = std::fs::read_dir(&canonical_path) {
-        for entry in entries {
-            if let Ok(entry) = entry {
-                let file_type = entry.file_type();
-                let is_dir = file_type.map(|t| t.is_dir()).unwrap_or(false);
-                let name = entry.file_name().to_string_lossy().to_string();
-                let item_path = entry.path().to_string_lossy().to_string();
-                
-                if is_dir {
-                    items.push(FileItem {
-                        name,
-                        is_dir: true,
-                        path: clean_unc_path(&item_path),
-                    });
-                }
+        for entry in entries.flatten() {
+            let file_type = entry.file_type();
+            let is_dir = file_type.map(|t| t.is_dir()).unwrap_or(false);
+            let name = entry.file_name().to_string_lossy().to_string();
+            let item_path = entry.path().to_string_lossy().to_string();
+            
+            if is_dir {
+                items.push(FileItem {
+                    name,
+                    is_dir: true,
+                    path: clean_unc_path(&item_path),
+                });
             }
         }
     }
 
-    items.sort_by(|a, b| a.name.to_lowercase().cmp(&b.name.to_lowercase()));
+    items.sort_by_key(|a| a.name.to_lowercase());
     let parent_path = canonical_path.parent().map(|p| clean_unc_path(&p.to_string_lossy()));
 
     Ok(DirInfo {

@@ -13,13 +13,35 @@ Featuring a clean, focused, single-purpose interface to download videos or extra
 - **One-Click Folder Access**: Open your Downloads folder instantly from within the application.
 - **Diagnostic Output Logs**: Collapsible logs let you view exact stdout terminal messages from `yt-dlp` for advanced troubleshooting.
 
-## Requirements for Building
+## Prerequisites for Building
 
-- **Rust**: For building the native Tauri wrapper.
-- **Node.js & npm**: For managing client dependencies.
+To compile and package LullabyDLP, your system needs the following tools configured:
 
-## Building from source
+### General Requirements
+- **Node.js** (LTS recommended) & **npm**
+- **Rust** stable toolchain (`stable-x86_64-pc-windows-msvc` on Windows)
 
+### Windows Prerequisites (For Tauri compiler and packaging)
+1. **C++ Build Tools**: Install [Microsoft Visual Studio C++ Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/) (select the **Desktop development with C++** workload).
+2. **WiX Toolset v3**: Required to compile `.msi` installers. Download and install [WiX Toolset v3.11.2](https://wixtoolset.org/releases/v3-11-2-rtm/) (ensure `candle.exe` and `light.exe` are added to your system environment `PATH`).
+3. **NSIS**: Required to package standalone `.exe` setup installers. Download and install [NSIS (Unicode version)](https://nsis.sourceforge.io/Download).
+
+---
+
+## Building from Source
+
+### Automated Build (Windows)
+We provide an automated PowerShell script that installs frontend dependencies, compiles the optimized release builds, and packages the binary and installers into a clean distribution folder:
+```powershell
+.\build.ps1
+```
+This output is saved to the `dist/` directory, containing:
+* Standalone executable (`LullabyDLP.exe`)
+* Standalone compressed folder (`LullabyDLP-v0.1.0-windows-x64.zip`)
+* MSI Installer (`LullabyDLP_0.1.0_x64_en-US.msi`)
+* NSIS Setup Installer (`LullabyDLP_0.1.0_x64-setup.exe`)
+
+### Manual Build Steps
 1. **Install JavaScript dependencies**:
    ```bash
    npm install
@@ -30,9 +52,9 @@ Featuring a clean, focused, single-purpose interface to download videos or extra
    npm run tauri dev
    ```
 
-3. **Build the production release**:
+3. **Build the production release manually**:
    ```bash
-   npm run tauri build
+   npx tauri build
    ```
 
 ## Tech Stack

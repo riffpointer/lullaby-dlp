@@ -20,16 +20,64 @@ html, body, #main-container {
   margin: 0;
   padding: 0;
   overflow: hidden !important;
-  -ms-overflow-style: none !important;
-  scrollbar-width: none !important;
+}
+
+/* Thin scrollbar that brightens on hover */
+html {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+}
+
+html:hover {
+  scrollbar-color: rgba(255, 255, 255, 0.6) transparent;
 }
 
 html::-webkit-scrollbar,
-body::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+html::-webkit-scrollbar-track,
+body::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+html::-webkit-scrollbar-thumb,
+body::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.2);
+  border-radius: 3px;
+}
+
+html:hover::-webkit-scrollbar-thumb,
+body:hover::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.6);
+}
+
+/* Keep inner scroll containers hidden (main-container panels scroll internally) */
 #main-container::-webkit-scrollbar {
   display: none !important;
-  width: 0 !important;
-  height: 0 !important;
+}
+
+/* Light mode scrollbar overrides (darker for visibility on light backgrounds) */
+html[data-bs-theme="light"] {
+  scrollbar-color: rgba(0, 0, 0, 0.25) transparent !important;
+}
+
+html[data-bs-theme="light"]:hover {
+  scrollbar-color: rgba(0, 0, 0, 0.5) transparent !important;
+}
+
+html[data-bs-theme="light"]::-webkit-scrollbar-thumb,
+html[data-bs-theme="light"] body::-webkit-scrollbar-thumb,
+html[data-bs-theme="light"] ::-webkit-scrollbar-thumb {
+  background-color: rgba(0, 0, 0, 0.25) !important;
+}
+
+html[data-bs-theme="light"]:hover::-webkit-scrollbar-thumb,
+html[data-bs-theme="light"] body:hover::-webkit-scrollbar-thumb,
+html[data-bs-theme="light"] *:hover::-webkit-scrollbar-thumb {
+  background-color: rgba(0, 0, 0, 0.5) !important;
 }
 
 body {
@@ -77,7 +125,14 @@ body {
 
 #titlebar-close:hover {
   background-color: #cc0000 !important;
-  color: white !important;
+  color: #ffffff !important;
+}
+
+#titlebar-close:hover i,
+#titlebar-close:hover .bi,
+#titlebar-close:hover .bi::before {
+  color: #ffffff !important;
+  background-color: transparent !important;
 }
 
 #titlebar-close:active {
@@ -90,14 +145,7 @@ button:active, .btn:active {
   filter: brightness(0.8) !important;
 }
 
-html {
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
-}
 
-html:hover {
-  scrollbar-color: rgba(255, 255, 255, 0.6) transparent;
-}
 
 /* ============================================
    Hero Title Character Animation. Do not change or modify any of these!
@@ -228,59 +276,120 @@ html:hover {
   opacity: 1;
 }
 
-/* Danger buttons — slightly brighter hover wash */
-.btn-danger.ripple-container:hover::before {
-  background-color: rgba(255, 180, 180, 0.12);
-}
-
 /* Ripple circle — painted on press, faded on release via JS transitions */
 .ripple-effect {
   position: absolute;
   border-radius: 50%;
-  /* Prevent inheriting parent opacity (e.g. .btn-close uses opacity: 0.5) */
+  background-color: #ffffff;
   opacity: 1;
-  background-color: rgba(255, 255, 255, 1);
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.4'/%3E%3C/svg%3E");
-  background-repeat: repeat;
-  background-size: 80px 80px;
-  filter: blur(2px);
   will-change: transform, opacity;
   pointer-events: none;
-  /* transform and opacity set dynamically by JS */
+}
+
+/* Default light mode ripple is dark grey/black for visibility */
+html[data-bs-theme="light"] .ripple-effect {
+  background-color: #000000;
 }
 
 /* ============================================
    Variant-Specific Ripple Tints
    ============================================ */
 
-.btn-danger .ripple-effect {
-  background-color: rgba(255, 180, 180, 0.50);
+/* Contained buttons (vivid/dark background) — always use white ripples for contrast */
+.btn-primary .ripple-effect,
+.btn-danger .ripple-effect,
+.btn-warning .ripple-effect,
+.btn-success .ripple-effect,
+.btn-secondary .ripple-effect,
+.btn-dark .ripple-effect {
+  background-color: #ffffff !important;
 }
 
+/* Outlined and text buttons — use their variant color as the ripple ink */
 .btn-outline-primary .ripple-effect,
-.btn-outline-secondary .ripple-effect,
-.btn-outline-warning .ripple-effect,
-.btn-outline-danger .ripple-effect,
-.btn-outline-light .ripple-effect,
-.btn-outline-info .ripple-effect,
-.btn-outline-success .ripple-effect {
-  background-color: rgba(255, 255, 255, 0.25);
-}
-
-.btn-secondary .ripple-effect {
-  background-color: rgba(255, 255, 255, 0.28);
-}
-
-.btn-link .ripple-effect {
-  background-color: rgba(255, 255, 255, 0.18);
-}
-
-/* Segmented control options get a subtler ripple tint */
+.btn-link .ripple-effect,
 .segmented-option .ripple-effect {
-  background-color: rgba(255, 255, 255, 0.22);
+  background-color: #0d6efd !important;
+}
+html[data-theme-style="material2"] .btn-outline-primary .ripple-effect,
+html[data-theme-style="material2"] .segmented-option .ripple-effect {
+  background-color: #1976d2 !important;
 }
 
-/* Accordion and list-group items use the default white ripple */
+.btn-outline-danger .ripple-effect {
+  background-color: #dc3545 !important;
+}
+
+.btn-outline-warning .ripple-effect {
+  background-color: #f57c00 !important;
+}
+
+.btn-outline-success .ripple-effect {
+  background-color: #198754 !important;
+}
+
+.btn-outline-secondary .ripple-effect {
+  background-color: #6c757d !important;
+}
+
+.btn-primary.ripple-container:hover::before {
+  background-color: rgba(13, 110, 253, 0.18);
+}
+
+html[data-theme-style="material2"] .btn-primary.ripple-container:hover::before {
+  background-color: rgba(25, 118, 210, 0.15);
+}
+
+.btn-danger.ripple-container:hover::before {
+  background-color: rgba(220, 53, 69, 0.20);
+}
+
+/* Light / white buttons — dark ink */
+.btn-outline-light .ripple-effect,
+.btn-light .ripple-effect,
+.btn-close .ripple-effect {
+  background-color: #000000 !important;
+}
+
+/* On light theme, outline-light should use dark ink */
+html[data-bs-theme="light"] .btn-outline-light .ripple-effect {
+  background-color: #000000 !important;
+}
+
+/* Dark buttons — light tint */
+.btn-dark .ripple-effect,
+.btn-outline-dark .ripple-effect {
+  background-color: #ffffff !important;
+}
+
+/* Ensure all outline buttons use a white/contrasting ripple when hovered or active (since their background fills) */
+.btn-outline-primary:hover .ripple-effect,
+.btn-outline-primary:active .ripple-effect,
+.btn-outline-danger:hover .ripple-effect,
+.btn-outline-danger:active .ripple-effect,
+.btn-outline-warning:hover .ripple-effect,
+.btn-outline-warning:active .ripple-effect,
+.btn-outline-success:hover .ripple-effect,
+.btn-outline-success:active .ripple-effect,
+.btn-outline-secondary:hover .ripple-effect,
+.btn-outline-secondary:active .ripple-effect,
+.btn-outline-info:hover .ripple-effect,
+.btn-outline-info:active .ripple-effect {
+  background-color: #ffffff !important;
+}
+
+.btn-outline-light:hover .ripple-effect,
+.btn-outline-light:active .ripple-effect {
+  background-color: #212529 !important;
+}
+
+/* MD2 menu items */
+.md2-item .ripple-effect {
+  background-color: #ffffff !important;
+}
+html[data-bs-theme="light"] .md2-item .ripple-effect {
+  background-color: #000000 !important;
+}
 
 /* ============================================
    Segmented Control (Video / Audio toggle with sliding pill)
@@ -346,6 +455,11 @@ html:hover {
   pointer-events: none;
 }
 
+/* MD2 segmented slider uses #1976d2 as primary */
+html[data-theme-style="material2"] .segmented-slider {
+  background: #1976d2;
+}
+
 /* Slide to the right when Audio is selected */
 #format-selection-container:has(#fmt-audio:checked) .segmented-slider {
   transform: translateX(calc(100% + 2px));
@@ -355,104 +469,56 @@ html:hover {
    Download Morph Transitions
    ============================================ */
 
-/* Elements leaving the view (fade + slide up with scale) */
-.morph-exit {
-  transition: opacity 0.28s cubic-bezier(.17,-0.06,0,.99),
-              transform 0.28s cubic-bezier(.17,-0.06,0,.99),
-              margin-bottom 0.28s cubic-bezier(.17,-0.06,0,.99) !important;
+/* Elements morph transition base rules */
+#progress-container,
+#log-accordion,
+#format-selection-container,
+#more-options-container,
+#browser-search-btn-container,
+#url-input-container,
+#home-view h1,
+#home-view p {
+  transition: opacity 0.32s cubic-bezier(0.2, 0, 0, 1),
+              transform 0.32s cubic-bezier(0.2, 0, 0, 1) !important;
+}
+
+#btn-download {
+  transition: color 0.32s cubic-bezier(0.2, 0, 0, 1),
+              background-color 0.32s cubic-bezier(0.2, 0, 0, 1),
+              border-color 0.32s cubic-bezier(0.2, 0, 0, 1),
+              box-shadow 0.32s cubic-bezier(0.2, 0, 0, 1),
+              width 0.32s cubic-bezier(0.2, 0, 0, 1),
+              min-width 0.32s cubic-bezier(0.2, 0, 0, 1),
+              padding-left 0.32s cubic-bezier(0.2, 0, 0, 1),
+              padding-right 0.32s cubic-bezier(0.2, 0, 0, 1) !important;
+  /* Lock width so it can animate from its current measured size */
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+/* Hidden state for exit/entrance staging */
+.morph-hidden {
   opacity: 0 !important;
-  transform: translateY(-16px) !important;
-  margin-bottom: 0 !important;
+  transform: translateY(16px) !important;
   pointer-events: none !important;
 }
 
-/* Elements entering the view (fade + slide up) */
-.morph-enter-prep {
-  opacity: 0;
-  transform: translateY(18px);
-}
-
-.morph-enter-active {
-  transition: opacity 0.32s cubic-bezier(0.2, 0, 0, 1),
-              transform 0.32s cubic-bezier(0.2, 0, 0, 1) !important;
-  opacity: 1;
-  transform: translateY(0);
-}
-
-/* Heading compact — smaller, shifted up */
-.morph-heading-exit {
-  transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1),
-              transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
-              margin-bottom 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+/* Special cases: heading/subtitle exit transforms */
+.morph-heading-hidden {
   opacity: 0 !important;
   transform: translateY(-24px) !important;
-  margin-bottom: 0 !important;
 }
 
-.morph-subtitle-exit {
-  transition: opacity 0.25s cubic-bezier(0.4, 0, 0.2, 1),
-              transform 0.25s cubic-bezier(0.4, 0, 0.2, 1) !important;
+.morph-subtitle-hidden {
   opacity: 0 !important;
   transform: translateY(-16px) !important;
 }
 
-/* Browser search button exits downward (it's at the bottom of the viewport).
-   Includes translateX(-50%) to preserve Bootstrap's translate-middle-x centering. */
-.morph-search-exit {
-  transition: opacity 0.28s cubic-bezier(0.4, 0, 0.2, 1),
-              transform 0.28s cubic-bezier(0.4, 0, 0.2, 1) !important;
+/* Special case: browser search button (it is centered at bottom) */
+.morph-search-hidden {
   opacity: 0 !important;
   transform: translate(-50%, 24px) !important;
   pointer-events: none !important;
-}
-
-.morph-search-enter-prep {
-  opacity: 0;
-  transform: translate(-50%, 24px);
-}
-
-.morph-search-enter-active {
-  transition: opacity 0.32s cubic-bezier(0.2, 0, 0, 1),
-              transform 0.32s cubic-bezier(0.2, 0, 0, 1) !important;
-  opacity: 1;
-  transform: translate(-50%, 0);
-}
-
-/* Button morph wrapper — uses flex for consistent button sizing */
-.btn-morph-wrapper {
-  margin-bottom: 1rem;
-}
-
-.btn-morph-wrapper .btn {
-  width: 100%;
-  transition: opacity 0.25s cubic-bezier(0.4, 0, 0.2, 1),
-              transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-/* Progress bar fade-in */
-.morph-progress-prep {
-  opacity: 0;
-  transform: translateY(12px);
-}
-
-.morph-progress-active {
-  transition: opacity 0.35s cubic-bezier(0.2, 0, 0, 1),
-              transform 0.35s cubic-bezier(0.2, 0, 0, 1) !important;
-  opacity: 1;
-  transform: translateY(0);
-}
-
-/* Log accordion fade-in */
-.morph-log-prep {
-  opacity: 0;
-  transform: translateY(10px);
-}
-
-.morph-log-active {
-  transition: opacity 0.3s cubic-bezier(0.2, 0, 0, 1),
-              transform 0.3s cubic-bezier(0.2, 0, 0, 1) !important;
-  opacity: 1;
-  transform: translateY(0);
 }
 
 /* ============================================
@@ -461,6 +527,24 @@ html:hover {
 
 .md2-wrap {
   position: relative;
+}
+
+.select-ripple-container {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  border-radius: 4px;
+  z-index: 2;
+}
+
+/* Light/Dark mode ripple color overrides inside select dropdowns */
+html[data-bs-theme="light"] .select-ripple-container .ripple-effect {
+  background-color: #000000 !important;
+}
+
+html[data-bs-theme="dark"] .select-ripple-container .ripple-effect {
+  background-color: #ffffff !important;
 }
 
 /* The select itself keeps full Bootstrap styling */
@@ -530,10 +614,14 @@ html:hover {
 /* ============================================
    Centered and custom animation for Modals
    ============================================ */
+.modal {
+  overflow: clip;
+}
+
 .modal.fade .modal-dialog {
-  transform: scale(1.5);
+  transform: scale(1.03);
   opacity: 0;
-  transition: transform 0.3s cubic-bezier(.09,.16,0,.99), opacity 0.2s linear;
+  transition: transform 0.25s cubic-bezier(.09,.16,0,.99), opacity 0.15s linear;
 }
 
 .modal.show .modal-dialog {
@@ -610,10 +698,1381 @@ html:hover {
   animation-delay: 500ms;
 }
 
+/* ============================================
+   Titlebar Back Button & Breadcrumb Navigation
+   ============================================ */
 #titlebar-back {
-  transition: background-color 0.2s linear, color 0.2s linear, opacity 0.25s ease-out; 
+  transition: background-color 0.2s linear, color 0.2s linear, opacity 0.25s ease-out;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+#titlebar-back i {
+  font-size: 0.7rem;
+  line-height: 1;
 }
 
 #titlebar-back:hover {
   transition: none !important; 
 }
+
+#titlebar-breadcrumb {
+  flex: 1;
+  min-width: 0;
+  margin-left: 4px;
+  margin-top: 1px;
+}
+
+#breadcrumb-list {
+  background: transparent;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+#breadcrumb-list .breadcrumb-item {
+  font-size: 0.8rem;
+  color: #6c757d;
+  display: flex;
+  align-items: center;
+  padding: 0 2px;
+}
+
+#breadcrumb-list .breadcrumb-item.active {
+  color: #e9ecef;
+  font-weight: 500;
+}
+
+#breadcrumb-list .breadcrumb-link {
+  color: #6c757d;
+  text-decoration: none;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 3px;
+  position: relative;
+  overflow: hidden;
+  transition: color 0.15s ease;
+}
+
+#breadcrumb-list .breadcrumb-link:hover {
+  color: #adb5bd;
+}
+
+/* Chevron separator icon */
+.breadcrumb-chevron {
+  font-size: 0.6rem;
+  color: #495057;
+  margin: 0 3px;
+}
+
+/* ---- Breadcrumb Slide Animations ---- */
+
+/* Forward: items slide in from the left (left-to-right direction) */
+@keyframes crumbSlideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Backward: items being removed slide out to the left (right-to-left direction) */
+@keyframes crumbSlideOutLeft {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+}
+
+/* ============================================
+   Floating Settings Gear Button (clean icon, no bg/border/shadow)
+   Only visible on home view via .view-panel.active
+   ============================================ */
+
+.settings-gear-btn {
+  position: absolute;
+  bottom: 16px;
+  right: 16px;
+  width: 36px;
+  height: 36px;
+  z-index: 100;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: rgba(255, 255, 255, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
+  cursor: pointer;
+  transition: color 0.2s ease, transform 0.3s cubic-bezier(.17,-0.06,0,.99);
+  padding: 0;
+  line-height: 1;
+  outline: none;
+}
+
+.settings-gear-btn:hover {
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.settings-gear-btn:active {
+  color: rgba(255, 255, 255, 0.55);
+}
+
+/* ============================================
+   Light Mode Overrides (data-bs-theme="light")
+   ============================================ */
+
+html[data-bs-theme="light"] body,
+html[data-bs-theme="light"] #main-container {
+  background-color: #f5f5f5 !important;
+}
+
+html[data-bs-theme="light"] #titlebar {
+  background-color: #f5f5f5 !important;
+}
+
+html[data-bs-theme="light"] #titlebar .titlebar-controls button {
+  color: #495057 !important;
+}
+
+html[data-bs-theme="light"] #titlebar-close:hover {
+  color: #ffffff !important;
+}
+
+/* Swap colors on outline buttons hover in light mode */
+html[data-bs-theme="light"] .btn-outline-primary:hover {
+  background-color: #0d6efd !important;
+  color: #ffffff !important;
+  border-color: #0d6efd !important;
+}
+html[data-bs-theme="light"] .btn-outline-danger:hover {
+  background-color: #dc3545 !important;
+  color: #ffffff !important;
+  border-color: #dc3545 !important;
+}
+html[data-bs-theme="light"] .btn-outline-warning:hover {
+  background-color: #f57c00 !important;
+  color: #ffffff !important;
+  border-color: #f57c00 !important;
+}
+html[data-bs-theme="light"] .btn-outline-success:hover {
+  background-color: #198754 !important;
+  color: #ffffff !important;
+  border-color: #198754 !important;
+}
+html[data-bs-theme="light"] .btn-outline-secondary:hover {
+  background-color: #6c757d !important;
+  color: #ffffff !important;
+  border-color: #6c757d !important;
+}
+html[data-bs-theme="light"] .btn-outline-info:hover {
+  background-color: #007896 !important;
+  color: #ffffff !important;
+  border-color: #007896 !important;
+}
+html[data-bs-theme="light"] .btn-outline-light:hover {
+  background-color: #212529 !important;
+  color: #ffffff !important;
+  border-color: #212529 !important;
+}
+html[data-bs-theme="light"] .btn-outline-dark:hover {
+  background-color: #212529 !important;
+  color: #ffffff !important;
+  border-color: #212529 !important;
+}
+
+/* Swap colors on Material outline buttons hover in light mode */
+html[data-theme-style="material2"][data-bs-theme="light"] .btn-outline-primary:hover {
+  background-color: #1976d2 !important;
+  color: #ffffff !important;
+  border-color: #1976d2 !important;
+}
+html[data-theme-style="material2"][data-bs-theme="light"] .btn-outline-danger:hover {
+  background-color: #d32f2f !important;
+  color: #ffffff !important;
+  border-color: #d32f2f !important;
+}
+html[data-theme-style="material2"][data-bs-theme="light"] .btn-outline-warning:hover {
+  background-color: #f57c00 !important;
+  color: #ffffff !important;
+  border-color: #f57c00 !important;
+}
+html[data-theme-style="material2"][data-bs-theme="light"] .btn-outline-success:hover {
+  background-color: #388e3c !important;
+  color: #ffffff !important;
+  border-color: #388e3c !important;
+}
+html[data-theme-style="material2"][data-bs-theme="light"] .btn-outline-secondary:hover {
+  background-color: #6c757d !important;
+  color: #ffffff !important;
+  border-color: #6c757d !important;
+}
+html[data-theme-style="material2"][data-bs-theme="light"] .btn-outline-info:hover {
+  background-color: #0288d1 !important;
+  color: #ffffff !important;
+  border-color: #0288d1 !important;
+}
+html[data-theme-style="material2"][data-bs-theme="light"] .btn-outline-light:hover {
+  background-color: #f8f9fa !important;
+  color: #212529 !important;
+  border-color: #f8f9fa !important;
+}
+html[data-theme-style="material2"][data-bs-theme="light"] .btn-outline-dark:hover {
+  background-color: #212529 !important;
+  color: #ffffff !important;
+  border-color: #212529 !important;
+}
+
+/* Swap colors on Material outline buttons hover in dark mode */
+html[data-theme-style="material2"][data-bs-theme="dark"] .btn-outline-primary:hover {
+  background-color: #1976d2 !important;
+  color: #ffffff !important;
+  border-color: #1976d2 !important;
+}
+html[data-theme-style="material2"][data-bs-theme="dark"] .btn-outline-danger:hover {
+  background-color: #d32f2f !important;
+  color: #ffffff !important;
+  border-color: #d32f2f !important;
+}
+html[data-theme-style="material2"][data-bs-theme="dark"] .btn-outline-warning:hover {
+  background-color: #f57c00 !important;
+  color: #ffffff !important;
+  border-color: #f57c00 !important;
+}
+html[data-theme-style="material2"][data-bs-theme="dark"] .btn-outline-success:hover {
+  background-color: #388e3c !important;
+  color: #ffffff !important;
+  border-color: #388e3c !important;
+}
+html[data-theme-style="material2"][data-bs-theme="dark"] .btn-outline-secondary:hover {
+  background-color: #6c757d !important;
+  color: #ffffff !important;
+  border-color: #6c757d !important;
+}
+html[data-theme-style="material2"][data-bs-theme="dark"] .btn-outline-info:hover {
+  background-color: #0288d1 !important;
+  color: #ffffff !important;
+  border-color: #0288d1 !important;
+}
+html[data-theme-style="material2"][data-bs-theme="dark"] .btn-outline-light:hover {
+  background-color: #f8f9fa !important;
+  color: #212529 !important;
+  border-color: #f8f9fa !important;
+}
+html[data-theme-style="material2"][data-bs-theme="dark"] .btn-outline-dark:hover {
+  background-color: #212529 !important;
+  color: #ffffff !important;
+  border-color: #212529 !important;
+}
+
+html[data-bs-theme="light"] #titlebar-breadcrumb .breadcrumb-item {
+  color: #6c757d;
+}
+
+html[data-bs-theme="light"] #titlebar-breadcrumb .breadcrumb-item.active {
+  color: #212529;
+}
+
+html[data-bs-theme="light"] #titlebar-breadcrumb .breadcrumb-link {
+  color: #6c757d;
+}
+
+html[data-bs-theme="light"] #titlebar-breadcrumb .breadcrumb-link:hover {
+  color: #212529;
+}
+
+html[data-bs-theme="light"] .breadcrumb-chevron {
+  color: #adb5bd;
+}
+
+html[data-bs-theme="light"] .settings-gear-btn {
+  color: rgba(0, 0, 0, 0.35) !important;
+}
+
+html[data-bs-theme="light"] .settings-gear-btn:hover {
+  color: rgba(0, 0, 0, 0.7) !important;
+}
+
+html[data-bs-theme="light"] #hero-title .char {
+  color: #212529;
+}
+
+html[data-bs-theme="light"] #hero-title .char.active {
+  color: #212529;
+}
+
+/* Light mode overrides for segmented control (Bootstrap & Material) */
+html[data-bs-theme="light"] .segmented-control {
+  background: rgba(0, 0, 0, 0.05) !important;
+  border: 1px solid rgba(0, 0, 0, 0.08) !important;
+}
+
+html[data-bs-theme="light"] .segmented-option {
+  color: rgba(0, 0, 0, 0.54) !important;
+}
+
+html[data-bs-theme="light"] .segmented-option:hover {
+  color: rgba(0, 0, 0, 0.8) !important;
+}
+
+/* Maintain white text for active selected format since the sliding pill is primary blue */
+html[data-bs-theme="light"] #format-selection-container:has(#fmt-video:checked) .segmented-option[for="fmt-video"],
+html[data-bs-theme="light"] #format-selection-container:has(#fmt-audio:checked) .segmented-option[for="fmt-audio"] {
+  color: #ffffff !important;
+}
+
+/* Light mode overrides for segmented control in Material style */
+html[data-theme-style="material2"][data-bs-theme="light"] .segmented-control {
+  background: rgba(0, 0, 0, 0.04) !important;
+  border: 1px solid rgba(0, 0, 0, 0.08) !important;
+}
+
+/* Light mode overrides for the Browser Search button */
+html[data-bs-theme="light"] #btn-open-browser {
+  color: #212529 !important;
+  border-color: rgba(0, 0, 0, 0.2) !important;
+}
+html[data-bs-theme="light"] #btn-open-browser:hover {
+  color: #ffffff !important;
+  background-color: #212529 !important;
+  border-color: #212529 !important;
+}
+
+/* Light mode overrides for fixed footers in options and tools */
+html[data-bs-theme="light"] .bg-dark.border-top.border-secondary {
+  background-color: #e9ecef !important;
+  border-color: #dee2e6 !important;
+}
+
+/* Light mode overrides for accordions (e.g., custom arguments) */
+html[data-bs-theme="light"] .accordion-item.bg-dark {
+  background-color: #ffffff !important;
+  border-color: #dee2e6 !important;
+}
+
+html[data-bs-theme="light"] .accordion-button.bg-dark {
+  background-color: #ffffff !important;
+  color: #212529 !important;
+}
+
+html[data-bs-theme="light"] .accordion-button.bg-dark::after {
+  filter: brightness(0.2) !important;
+}
+
+html[data-theme-style="material2"][data-bs-theme="light"] .accordion-button::after {
+  filter: brightness(0.2) !important;
+}
+
+html[data-bs-theme="light"] #terminal-output.bg-dark {
+  background-color: #f8f9fa !important;
+  color: #212529 !important;
+  border: 1px solid #dee2e6 !important;
+}
+
+html[data-bs-theme="light"] #collapseCustomArgs .accordion-body {
+  background-color: #ffffff !important;
+  color: #242627 !important;
+}
+
+/* Light mode overrides for Material 2 dropdown menus */
+html[data-bs-theme="light"] .md2-wrap .md2-menu {
+  background: #ffffff !important;
+}
+
+html[data-bs-theme="light"] .md2-item {
+  color: rgba(0, 0, 0, 0.87) !important;
+}
+
+html[data-bs-theme="light"] .md2-item:hover {
+  background: rgba(0, 0, 0, 0.04) !important;
+}
+
+html[data-bs-theme="light"] .md2-item:active {
+  background: rgba(0, 0, 0, 0.08) !important;
+}
+
+html[data-bs-theme="light"] .md2-item .ripple-effect {
+  background-color: #000000 !important;
+}
+
+/* Light mode overrides for update checking card */
+html[data-bs-theme="light"] #updates-card.bg-dark {
+  background-color: #ffffff !important;
+  border-color: #dee2e6 !important;
+  color: #212529 !important;
+}
+
+html[data-bs-theme="light"] #updates-card .text-light,
+html[data-bs-theme="light"] #updates-card h6.text-light,
+html[data-bs-theme="light"] #updates-card p.text-light {
+  color: #212529 !important;
+}
+
+html[data-bs-theme="light"] #updates-card .bg-black {
+  background-color: #f8f9fa !important;
+  color: #212529 !important;
+  border-color: #dee2e6 !important;
+}
+
+
+
+/* ============================================
+   Material Design 2 Theme Overrides
+   Applied via [data-theme-style="material2"] on <html>
+   ============================================ */
+
+/* --- Typography: Roboto --- */
+html[data-theme-style="material2"] {
+  font-family: 'Roboto', system-ui, -apple-system, sans-serif;
+}
+
+html[data-theme-style="material2"] body {
+  font-family: 'Roboto', system-ui, -apple-system, sans-serif;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html[data-theme-style="material2"] h1,
+html[data-theme-style="material2"] h2,
+html[data-theme-style="material2"] h3,
+html[data-theme-style="material2"] h4,
+html[data-theme-style="material2"] h5,
+html[data-theme-style="material2"] h6 {
+  font-family: 'Roboto', sans-serif;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+/* --- MD2 Button Base (all buttons) --- */
+html[data-theme-style="material2"] .btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 36px !important;
+  text-transform: uppercase;
+  letter-spacing: 0.089em;
+  font-weight: 500 !important;
+  font-size: 0.8125rem;
+  border-radius: 4px;
+  padding: 0 16px !important; /* Let flex alignment handle the vertical centering */
+  line-height: 1 !important;
+}
+
+/* Ensure no button is bold in standard Bootstrap theme either */
+.btn {
+  font-weight: 500 !important;
+}
+
+/* --- MD2 Contained Buttons (btn-primary, etc.) — have elevation --- */
+html[data-theme-style="material2"] .btn-primary {
+  background-color: #1976d2 !important;
+  border: none;
+  box-shadow: 0 3px 1px -2px rgba(0,0,0,0.2),
+              0 2px 2px 0 rgba(0,0,0,0.14),
+              0 1px 5px 0 rgba(0,0,0,0.12);
+  color: #fff !important;
+}
+html[data-theme-style="material2"] .btn-primary:hover {
+  background-color: #1565c0 !important;
+  box-shadow: 0 2px 4px -1px rgba(0,0,0,0.2),
+              0 4px 5px 0 rgba(0,0,0,0.14),
+              0 1px 10px 0 rgba(0,0,0,0.12);
+}
+html[data-theme-style="material2"] .btn-primary:active {
+  box-shadow: 0 5px 5px -3px rgba(0,0,0,0.2),
+              0 8px 10px 1px rgba(0,0,0,0.14),
+              0 3px 14px 2px rgba(0,0,0,0.12);
+}
+
+html[data-theme-style="material2"] .btn-danger {
+  background-color: #d32f2f !important;
+  border: none;
+  box-shadow: 0 3px 1px -2px rgba(0,0,0,0.2),
+              0 2px 2px 0 rgba(0,0,0,0.14),
+              0 1px 5px 0 rgba(0,0,0,0.12);
+  color: #fff !important;
+}
+html[data-theme-style="material2"] .btn-danger:hover {
+  background-color: #c62828 !important;
+  box-shadow: 0 2px 4px -1px rgba(0,0,0,0.2),
+              0 4px 5px 0 rgba(0,0,0,0.14),
+              0 1px 10px 0 rgba(0,0,0,0.12);
+}
+html[data-theme-style="material2"] .btn-danger:active {
+  box-shadow: 0 5px 5px -3px rgba(0,0,0,0.2),
+              0 8px 10px 1px rgba(0,0,0,0.14),
+              0 3px 14px 2px rgba(0,0,0,0.12);
+}
+
+html[data-theme-style="material2"] .btn-warning {
+  background-color: #f57c00 !important;
+  border: none;
+  box-shadow: 0 3px 1px -2px rgba(0,0,0,0.2),
+              0 2px 2px 0 rgba(0,0,0,0.14),
+              0 1px 5px 0 rgba(0,0,0,0.12);
+  color: #fff !important; /* Ensure text is white and high-contrast, not black */
+}
+html[data-theme-style="material2"] .btn-warning:hover {
+  background-color: #e65100 !important;
+  box-shadow: 0 2px 4px -1px rgba(0,0,0,0.2),
+              0 4px 5px 0 rgba(0,0,0,0.14),
+              0 1px 10px 0 rgba(0,0,0,0.12);
+  color: #fff !important;
+}
+html[data-theme-style="material2"] .btn-warning:active {
+  box-shadow: 0 5px 5px -3px rgba(0,0,0,0.2),
+              0 8px 10px 1px rgba(0,0,0,0.14),
+              0 3px 14px 2px rgba(0,0,0,0.12);
+}
+
+html[data-theme-style="material2"] .btn-success {
+  background-color: #388e3c !important;
+  border: none;
+  box-shadow: 0 3px 1px -2px rgba(0,0,0,0.2),
+              0 2px 2px 0 rgba(0,0,0,0.14),
+              0 1px 5px 0 rgba(0,0,0,0.12);
+  color: #fff !important;
+}
+html[data-theme-style="material2"] .btn-success:hover {
+  background-color: #2e7d32 !important;
+  box-shadow: 0 2px 4px -1px rgba(0,0,0,0.2),
+              0 4px 5px 0 rgba(0,0,0,0.14),
+              0 1px 10px 0 rgba(0,0,0,0.12);
+}
+
+/* --- MD2 Text & Outlined Buttons — no elevation, proper hover tint --- */
+html[data-theme-style="material2"] .btn-outline-primary,
+html[data-theme-style="material2"] .btn-outline-secondary,
+html[data-theme-style="material2"] .btn-outline-light,
+html[data-theme-style="material2"] .btn-outline-dark,
+html[data-theme-style="material2"] .btn-outline-danger,
+html[data-theme-style="material2"] .btn-outline-warning,
+html[data-theme-style="material2"] .btn-outline-success,
+html[data-theme-style="material2"] .btn-outline-info,
+html[data-theme-style="material2"] .btn-link {
+  box-shadow: none !important;
+  background: transparent !important;
+}
+
+/* Ensure warning and danger outline colors match Material design exactly */
+html[data-theme-style="material2"] .btn-outline-danger {
+  color: #dc3545 !important;
+  border-color: #dc3545 !important;
+}
+html[data-theme-style="material2"] .btn-outline-warning {
+  color: #f57c00 !important;
+  border-color: #f57c00 !important;
+}
+
+/* Hover and active states for MD2 text/outline buttons — 8% opacity tint of variant color, keeping text color constant */
+html[data-theme-style="material2"] .btn-outline-primary:hover,
+html[data-theme-style="material2"] .btn-outline-primary:active,
+html[data-theme-style="material2"] .btn-outline-primary:focus {
+  color: #1976d2 !important;
+  border-color: #1976d2 !important;
+  background-color: rgba(25, 118, 210, 0.08) !important;
+}
+
+html[data-theme-style="material2"] .btn-outline-secondary:hover,
+html[data-theme-style="material2"] .btn-outline-secondary:active,
+html[data-theme-style="material2"] .btn-outline-secondary:focus {
+  color: #6c757d !important;
+  border-color: #6c757d !important;
+  background-color: rgba(108, 117, 125, 0.08) !important;
+}
+
+html[data-theme-style="material2"] .btn-outline-danger:hover,
+html[data-theme-style="material2"] .btn-outline-danger:active,
+html[data-theme-style="material2"] .btn-outline-danger:focus {
+  color: #dc3545 !important;
+  border-color: #dc3545 !important;
+  background-color: rgba(220, 53, 69, 0.08) !important;
+}
+
+html[data-theme-style="material2"] .btn-outline-warning:hover,
+html[data-theme-style="material2"] .btn-outline-warning:active,
+html[data-theme-style="material2"] .btn-outline-warning:focus {
+  color: #f57c00 !important;
+  border-color: #f57c00 !important;
+  background-color: rgba(245, 124, 0, 0.08) !important;
+}
+
+html[data-theme-style="material2"] .btn-outline-success:hover,
+html[data-theme-style="material2"] .btn-outline-success:active,
+html[data-theme-style="material2"] .btn-outline-success:focus {
+  color: #388e3c !important;
+  border-color: #388e3c !important;
+  background-color: rgba(56, 142, 60, 0.08) !important;
+}
+
+html[data-theme-style="material2"] .btn-outline-light:hover,
+html[data-theme-style="material2"] .btn-outline-light:active,
+html[data-theme-style="material2"] .btn-outline-light:focus {
+  color: #f8f9fa !important;
+  border-color: #f8f9fa !important;
+  background-color: rgba(248, 249, 250, 0.08) !important;
+}
+
+html[data-theme-style="material2"] .btn-link:hover {
+  background-color: rgba(13, 110, 253, 0.08) !important;
+}
+
+/* btn-link: no default shadow, only subtle hover tint (already defined above) */
+html[data-theme-style="material2"] .btn-link {
+  text-transform: none;
+  letter-spacing: normal;
+  text-decoration: none;
+}
+
+/* --- MD2 Primary button overrides --- */
+html[data-theme-style="material2"] .btn-primary,
+html[data-theme-style="material2"] .btn-primary:hover,
+html[data-theme-style="material2"] .btn-primary:active,
+html[data-theme-style="material2"] .btn-primary:focus {
+  background-color: #1976d2 !important;
+  border-color: #1976d2 !important;
+}
+
+html[data-theme-style="material2"] .btn-outline-primary {
+  color: #1976d2 !important;
+  border-color: #1976d2 !important;
+}
+
+html[data-theme-style="material2"] .btn-check:checked + .btn-outline-secondary {
+  background-color: #1976d2 !important;
+  border-color: #1976d2 !important;
+  color: #fff !important;
+}
+
+/* --- MD2 Form Controls --- */
+html[data-theme-style="material2"] .form-control {
+  border-radius: 4px;
+  padding: 12px 16px;
+  font-size: 1rem;
+  line-height: 1.5;
+  transition: border-color 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+              box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+html[data-theme-style="material2"][data-bs-theme="dark"] .form-control {
+  border: 1px solid rgba(255, 255, 255, 0.24);
+}
+
+html[data-theme-style="material2"][data-bs-theme="light"] .form-control {
+  border: 1px solid rgba(0, 0, 0, 0.24);
+}
+
+html[data-theme-style="material2"] .form-control:focus {
+  border-color: #1976d2;
+  border-width: 2px;
+  padding: 11px 15px;
+  box-shadow: none;
+}
+
+html[data-theme-style="material2"] .form-select {
+  border-radius: 4px;
+  padding: 12px 16px;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+html[data-theme-style="material2"][data-bs-theme="dark"] .form-select {
+  border: 1px solid rgba(255, 255, 255, 0.24);
+}
+
+html[data-theme-style="material2"][data-bs-theme="light"] .form-select {
+  border: 1px solid rgba(0, 0, 0, 0.24);
+}
+
+html[data-theme-style="material2"] .form-select:focus {
+  border-color: #1976d2;
+  border-width: 2px;
+  box-shadow: none;
+}
+
+/* --- MD2 Checkboxes (1:1 recreation from MDC-Web, Material Design 2 spec) --- */
+html[data-theme-style="material2"] .form-check-input {
+  /* 18x18 container, 2px border-radius */
+  width: 18px;
+  height: 18px;
+  border-radius: 2px;
+  margin-top: 0.15em;
+  flex-shrink: 0;
+  cursor: pointer;
+  /* Remove Bootstrap's default styling */
+  background-image: none !important;
+  /* Disable Bootstrap's default background-size for transition control */
+  background-size: 0 !important;
+  /* Smooth transitions per MD2 spec */
+  transition: background-color 0.09s cubic-bezier(0.4, 0, 0.2, 1),
+              border-color 0.09s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+html[data-theme-style="material2"][data-bs-theme="dark"] .form-check-input {
+  border: 2px solid rgba(255, 255, 255, 0.54);
+  background-color: transparent;
+}
+
+html[data-theme-style="material2"][data-bs-theme="light"] .form-check-input {
+  border: 2px solid rgba(0, 0, 0, 0.42);
+  background-color: transparent;
+}
+
+/* Checked state: fill with MD2 primary (#1976d2), show white checkmark from MDC-Web */
+html[data-theme-style="material2"] .form-check-input:checked {
+  background-color: #1976d2 !important;
+  border-color: #1976d2 !important;
+  /* Exact SVG path from MDC-Web (mdc-checkbox__checkmark-path) */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M1.73,12.91 L8.1,19.28 L22.79,4.59' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+  background-size: 16px !important;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+html[data-theme-style="material2"] .form-check-input:focus {
+  box-shadow: none;
+  border-color: #1976d2;
+}
+
+html[data-theme-style="material2"] .form-check-input:focus-visible {
+  outline: none;
+}
+
+/* Selected MD2 item uses #1976d2 instead of Bootstrap blue */
+html[data-theme-style="material2"] .md2-item[aria-selected="true"] {
+  color: #1976d2;
+}
+
+/* --- MD2 Dialogs / Modals (all variants) --- */
+/* MD2 Dialog Scale-Fade Animation Override */
+html[data-theme-style="material2"] .modal.fade .modal-dialog {
+  transform: scale(0.85) !important;
+  opacity: 0;
+  transition: transform 0.15s cubic-bezier(0, 0, 0.2, 1), opacity 0.15s linear !important;
+}
+
+html[data-theme-style="material2"] .modal.show .modal-dialog {
+  transform: scale(1) !important;
+  opacity: 1;
+}
+
+html[data-theme-style="material2"] .modal-content {
+  border-radius: 4px;
+  box-shadow: 0 11px 15px -7px rgba(0,0,0,0.2),
+              0 24px 38px 3px rgba(0,0,0,0.14),
+              0 9px 46px 8px rgba(0,0,0,0.12);
+  border: none;
+}
+
+/* MD2 dialog header */
+html[data-theme-style="material2"] .modal-header {
+  padding: 16px 24px 0;
+  height: auto;
+  border-bottom: none;
+}
+
+/* MD2 dialog title */
+html[data-theme-style="material2"] .modal-title {
+  font-size: 1.15rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+/* MD2 dialog body */
+html[data-theme-style="material2"] .modal-body {
+  padding: 20px 24px;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+/* MD2 dialog footer — right-aligned actions per spec */
+html[data-theme-style="material2"] .modal-footer {
+  padding: 0px 6px;
+  border-top: none;
+  justify-content: flex-end !important;
+  display: flex;
+}
+
+html[data-theme-style="material2"] .modal-footer .btn {
+  padding: 6px 12px !important;
+  height: auto;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  transition: background-color 0.15s ease;
+  margin-right: none;
+  margin-bottom: 4px;
+}
+
+/* Primary/default actions / blue text button */
+html[data-theme-style="material2"] .modal-footer .btn-primary,
+html[data-theme-style="material2"] .modal-footer .btn-outline-primary {
+  color: #1976d2 !important;
+}
+html[data-theme-style="material2"] .modal-footer .btn-primary:hover,
+html[data-theme-style="material2"] .modal-footer .btn-outline-primary:hover {
+  background-color: rgba(25, 118, 210, 0.08) !important;
+}
+
+/* Danger actions / red text button */
+html[data-theme-style="material2"] .modal-footer .btn-danger,
+html[data-theme-style="material2"] .modal-footer .btn-outline-danger {
+  color: #d32f2f !important;
+}
+html[data-theme-style="material2"] .modal-footer .btn-danger:hover,
+html[data-theme-style="material2"] .modal-footer .btn-outline-danger:hover {
+  background-color: rgba(211, 47, 47, 0.08) !important;
+}
+
+/* Secondary/neutral actions / grey text button */
+html[data-theme-style="material2"] .modal-footer .btn-secondary,
+html[data-theme-style="material2"] .modal-footer .btn-outline-secondary {
+  color: rgba(255, 255, 255, 0.6) !important;
+}
+html[data-theme-style="material2"] .modal-footer .btn-secondary:hover,
+html[data-theme-style="material2"] .modal-footer .btn-outline-secondary:hover {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+/* Light theme overrides for secondary/neutral actions */
+html[data-theme-style="material2"][data-bs-theme="light"] .modal-footer .btn-secondary,
+html[data-theme-style="material2"][data-bs-theme="light"] .modal-footer .btn-outline-secondary {
+  color: rgba(0, 0, 0, 0.6) !important;
+}
+html[data-theme-style="material2"][data-bs-theme="light"] .modal-footer .btn-secondary:hover,
+html[data-theme-style="material2"][data-bs-theme="light"] .modal-footer .btn-outline-secondary:hover {
+  background-color: rgba(0, 0, 0, 0.08) !important;
+}
+
+/* MD2 dialog danger header border */
+html[data-theme-style="material2"] .modal-header.border-danger {
+  border-bottom: none;
+}
+
+/* MD2 dialog border-secondary footer */
+html[data-theme-style="material2"] .modal-footer.border-secondary {
+  border-top: none;
+}
+
+/* MD2 hides the close "X" button in headers */
+html[data-theme-style="material2"] .modal-header .btn-close {
+  display: none !important;
+}
+
+/* --- MD2 Segmented Control overrides --- */
+html[data-theme-style="material2"] .segmented-control {
+  border-radius: 4px;
+  height: 48px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+html[data-theme-style="material2"] .segmented-option {
+  font-size: 0.8125rem;
+  letter-spacing: 0.089em;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+
+html[data-theme-style="material2"] .segmented-slider {
+  border-radius: 4px;
+  top: 4px;
+  bottom: 4px;
+}
+
+/* --- MD2 Cards --- */
+html[data-theme-style="material2"] .card {
+  border-radius: 4px;
+  border: none !important;
+  /* Dark mode: dp2 elevated surface (#1e1e1e) */
+  background-color: #1e1e1e !important;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.24), 0 1px 2px rgba(0,0,0,0.28) !important;
+}
+
+/* Neutralise Bootstrap's bg-dark so it doesn't fight the elevation colour */
+html[data-theme-style="material2"] .card.bg-dark {
+  background-color: #1e1e1e !important;
+  color: rgba(255,255,255,0.87) !important;
+  border-color: transparent !important;
+}
+
+html[data-theme-style="material2"] .card .text-light,
+html[data-theme-style="material2"] .card h6.text-light,
+html[data-theme-style="material2"] .card p.text-light {
+  color: rgba(255,255,255,0.87) !important;
+}
+
+/* Light mode: white card surface */
+html[data-theme-style="material2"][data-bs-theme="light"] .card,
+html[data-theme-style="material2"][data-bs-theme="light"] .card.bg-dark {
+  background-color: #ffffff !important;
+  color: rgba(0,0,0,0.87) !important;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.16) !important;
+}
+
+html[data-theme-style="material2"][data-bs-theme="light"] .card .text-light,
+html[data-theme-style="material2"][data-bs-theme="light"] .card h6.text-light,
+html[data-theme-style="material2"][data-bs-theme="light"] .card p.text-light {
+  color: rgba(0,0,0,0.87) !important;
+}
+
+html[data-theme-style="material2"] #updates-card {
+  border: none !important;
+}
+
+/* Version pill / inner dark surface inside card */
+html[data-theme-style="material2"] #updates-card .bg-black {
+  background-color: #141414 !important;
+  color: rgba(255,255,255,0.87) !important;
+  border-color: transparent !important;
+}
+
+html[data-theme-style="material2"][data-bs-theme="light"] #updates-card .bg-black {
+  background-color: #f1f3f4 !important;
+  color: rgba(0,0,0,0.87) !important;
+  border-color: transparent !important;
+}
+
+/* --- MD2 Accordion --- */
+html[data-theme-style="material2"] .accordion-item {
+  border-radius: 4px !important;
+  overflow: hidden;
+  border: none !important;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.18), 0 1px 2px rgba(0,0,0,0.28) !important;
+  /* Dark mode elevated surface — dp2 overlay (~8% white on top of #121212) */
+  background-color: #1e1e1e !important;
+}
+
+/* Light mode: white card surface with shadow */
+html[data-theme-style="material2"][data-bs-theme="light"] .accordion-item {
+  background-color: #ffffff !important;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.20) !important;
+}
+
+html[data-theme-style="material2"] .accordion-button {
+  font-family: 'Roboto', sans-serif;
+  font-weight: 500;
+  font-size: 0.9375rem;
+  background-color: #1e1e1e !important;
+  color: rgba(255,255,255,0.87) !important;
+}
+
+html[data-theme-style="material2"][data-bs-theme="light"] .accordion-button {
+  background-color: #ffffff !important;
+  color: rgba(0,0,0,0.87) !important;
+}
+
+html[data-theme-style="material2"] .accordion-button:not(.collapsed) {
+  background-color: #272727 !important;
+  box-shadow: inset 0 -1px 0 rgba(255,255,255,0.08) !important;
+}
+
+html[data-theme-style="material2"][data-bs-theme="light"] .accordion-button:not(.collapsed) {
+  background-color: #f5f5f5 !important;
+  box-shadow: inset 0 -1px 0 rgba(0,0,0,0.08) !important;
+}
+
+html[data-theme-style="material2"] .accordion-body {
+  background-color: #1e1e1e !important;
+}
+
+html[data-theme-style="material2"][data-bs-theme="light"] .accordion-body {
+  background-color: #ffffff !important;
+}
+
+/* --- MD2 List Group Items (e.g. folder picker items) --- */
+html[data-theme-style="material2"] .list-group-item {
+  border-radius: 4px !important;
+}
+
+/* --- MD2 Input Group corner corrections & combined shadow --- */
+html[data-theme-style="material2"] .input-group {
+  box-shadow: none;
+  border-radius: 4px;
+  transition: box-shadow 0.2s ease;
+}
+
+html[data-theme-style="material2"] .input-group:hover,
+html[data-theme-style="material2"] .input-group:focus-within {
+  box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24);
+}
+
+/* Remove separate button shadow inside input groups to keep combined layout clean, and stretch to match input height */
+html[data-theme-style="material2"] .input-group .btn {
+  box-shadow: none !important;
+  height: auto !important;
+  align-self: stretch !important;
+}
+
+html[data-theme-style="material2"] .input-group > :not(:last-child):not(.dropdown-toggle):not(.dropdown-menu):not(.form-floating) {
+  border-top-left-radius: 4px !important;
+  border-bottom-left-radius: 4px !important;
+  border-top-right-radius: 0 !important;
+  border-bottom-right-radius: 0 !important;
+}
+html[data-theme-style="material2"] .input-group > :not(:first-child):not(.dropdown-menu):not(.form-floating) {
+  border-top-right-radius: 4px !important;
+  border-bottom-right-radius: 4px !important;
+  border-top-left-radius: 0 !important;
+  border-bottom-left-radius: 0 !important;
+}
+
+
+
+/* --- MD2 Badge style --- */
+html[data-theme-style="material2"] .badge {
+  font-weight: 500;
+  font-size: 0.75rem;
+  border-radius: 16px;
+  padding: 2px 12px;
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
+}
+
+/* --- MD2 Breadcrumb --- */
+html[data-theme-style="material2"] #breadcrumb-list .breadcrumb-item {
+  font-size: 0.8125rem;
+  letter-spacing: 0.01em;
+}
+
+/* --- MD2 Toolbar / Titlebar --- */
+html[data-theme-style="material2"] #titlebar {
+  font-family: 'Roboto', sans-serif !important;
+}
+
+/* Ensure window controls inside titlebar maintain default Bootstrap look and font, not Material */
+html[data-theme-style="material2"] #titlebar .titlebar-controls button {
+  text-transform: none !important;
+  letter-spacing: normal !important;
+  font-family: system-ui, -apple-system, sans-serif !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  width: 44px !important;
+  height: 38px !important;
+  line-height: 38px !important;
+  box-shadow: none !important;
+  font-weight: normal !important;
+}
+
+html[data-theme-style="material2"] #titlebar .titlebar-controls .bi::before,
+html[data-theme-style="material2"] #titlebar .titlebar-controls [class^="bi-"]::before,
+html[data-theme-style="material2"] #titlebar .titlebar-controls [class*=" bi-"]::before {
+  font-family: 'bootstrap-icons' !important;
+  font-weight: normal !important;
+  font-style: normal;
+  text-transform: none;
+}
+
+/* Style the Back Button as a proper Material flat/text button */
+html[data-theme-style="material2"] #titlebar-back {
+  text-transform: uppercase !important;
+  font-family: 'Roboto', sans-serif !important;
+  font-weight: 500 !important;
+  font-size: 0.8125rem !important;
+  letter-spacing: 0.089em !important;
+  padding: 0 20px !important; /* equal 20px left/right padding, let flexbox align */
+  height: 29px !important;
+  margin-bottom: 1px !important;
+  border-radius: 4px !important;
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+html[data-theme-style="material2"] #titlebar-back:hover {
+  background-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+html[data-theme-style="material2"][data-bs-theme="light"] #titlebar-back:hover {
+  background-color: rgba(0, 0, 0, 0.08) !important;
+}
+
+/* Material theme in dark mode: white border and text color for Back button */
+html[data-theme-style="material2"][data-bs-theme="dark"] #titlebar-back {
+  color: #ffffff !important;
+  border: 1px solid #ffffff !important;
+}
+
+/* Do not apply brightness filter on active state of any buttons when in Material theme mode */
+html[data-theme-style="material2"] button:active,
+html[data-theme-style="material2"] .btn:active {
+  filter: none !important;
+}
+
+/* --- MD2 Progress bar --- */
+html[data-theme-style="material2"] .progress {
+  border-radius: 0 !important;
+  height: 4px !important;
+  background-color: rgba(25, 118, 210, 0.24) !important;
+}
+
+html[data-theme-style="material2"] .progress-bar {
+  border-radius: 0 !important;
+  background-color: #1976d2 !important;
+  background-image: none !important; /* disable stripes */
+  animation: none !important;
+}
+
+/* Reposition download percent label above progress bar */
+html[data-theme-style="material2"] #progress-container {
+  overflow: visible !important;
+  margin-top: 24px !important;
+}
+
+html[data-theme-style="material2"] #download-progress-percent {
+  color: var(--bs-body-color) !important;
+  font-family: 'Roboto', sans-serif !important;
+  font-weight: 500 !important;
+  font-size: 0.75rem !important;
+  line-height: normal !important;
+}
+
+/* --- MD2 Material Icons override for Bootstrap Icons --- */
+html[data-theme-style="material2"] .bi::before,
+html[data-theme-style="material2"] [class^="bi-"]::before,
+html[data-theme-style="material2"] [class*=" bi-"]::before {
+  font-family: 'Material Icons' !important;
+  font-style: normal;
+  font-weight: normal !important;
+  text-transform: none;
+  letter-spacing: normal;
+  word-wrap: normal;
+  white-space: nowrap;
+  direction: ltr;
+  line-height: 1;
+  display: inline-block;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  vertical-align: -0.15em;
+}
+
+html[data-theme-style="material2"] .bi-chevron-left::before { content: "\e5cb" !important; }
+html[data-theme-style="material2"] .bi-chevron-right::before { content: "\e5cc" !important; }
+html[data-theme-style="material2"] .bi-x-circle::before { content: "\e5c9" !important; }
+html[data-theme-style="material2"] .bi-film::before { content: "\e02f" !important; }
+html[data-theme-style="material2"] .bi-music-note-beamed::before { content: "\e405" !important; }
+html[data-theme-style="material2"] .bi-terminal::before { content: "\eb8a" !important; }
+html[data-theme-style="material2"] .bi-globe::before { content: "\e894" !important; }
+html[data-theme-style="material2"] .bi-gear-fill::before { content: "\e8b8" !important; }
+html[data-theme-style="material2"] .bi-folder2-open::before { content: "\e2c8" !important; }
+html[data-theme-style="material2"] .bi-gear-wide::before { content: "\e8b8" !important; }
+html[data-theme-style="material2"] .bi-sun::before { content: "\e518" !important; }
+html[data-theme-style="material2"] .bi-moon::before { content: "\e51c" !important; }
+html[data-theme-style="material2"] .bi-display::before { content: "\e30e" !important; }
+html[data-theme-style="material2"] .bi-bootstrap-fill::before { content: "\e53b" !important; }
+html[data-theme-style="material2"] .bi-grid-3x3-gap-fill::before { content: "\f001" !important; }
+html[data-theme-style="material2"] .bi-arrow-up-short::before { content: "\e5d8" !important; }
+html[data-theme-style="material2"] .bi-folder-plus::before { content: "\e2cc" !important; }
+html[data-theme-style="material2"] .bi-check-circle-fill::before { content: "\e86c" !important; }
+html[data-theme-style="material2"] .bi-file-earmark-play::before { content: "\e039" !important; }
+html[data-theme-style="material2"] .bi-play-circle::before { content: "\e037" !important; }
+html[data-theme-style="material2"] .bi-exclamation-triangle-fill::before { content: "\e002" !important; }
+html[data-theme-style="material2"] .bi-youtube::before { content: "\e92a" !important; }
+html[data-theme-style="material2"] .bi-music-note-list::before { content: "\e03d" !important; }
+html[data-theme-style="material2"] .bi-star::before { content: "\e83a" !important; }
+html[data-theme-style="material2"] .bi-folder::before { content: "\e2c7" !important; }
+html[data-theme-style="material2"] .bi-folder-fill::before { content: "\e2c7" !important; }
+html[data-theme-style="material2"] .bi-info-circle::before { content: "\e88e" !important; }
+html[data-theme-style="material2"] .bi-arrow-down-circle-fill::before { content: "\e2c4" !important; }
+html[data-theme-style="material2"] .bi-github::before { font-family: 'bootstrap-icons' !important; }
+
+/* Default: hide MD2 spinner, show Bootstrap spinner */
+.md2-spinner {
+  display: none !important;
+}
+
+/* Material theme mode: show MD2 spinner, hide Bootstrap spinner */
+html[data-theme-style="material2"] .md2-spinner {
+  display: inline-block !important;
+}
+html[data-theme-style="material2"] .spinner-border {
+  display: none !important;
+}
+
+/* MD2 Circular Progress Spinner Animation */
+.md2-spinner {
+  position: relative;
+  width: 3rem;
+  height: 3rem;
+  animation: md2-spinner-rotate 2s linear infinite;
+}
+
+.md2-spinner svg {
+  width: 100%;
+  height: 100%;
+}
+
+.md2-spinner circle {
+  stroke-dasharray: 1, 150;
+  stroke-dashoffset: 0;
+  stroke-linecap: round;
+  animation: md2-spinner-dash 1.5s ease-in-out infinite;
+}
+
+@keyframes md2-spinner-rotate {
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes md2-spinner-dash {
+  0% {
+    stroke-dasharray: 1, 150;
+    stroke-dashoffset: 0;
+  }
+  50% {
+    stroke-dasharray: 90, 150;
+    stroke-dashoffset: -35;
+  }
+  100% {
+    stroke-dasharray: 90, 150;
+    stroke-dashoffset: -124;
+  }
+}
+
+/* --- MD2 Floating Settings Gear Button (Material FAB) --- */
+html[data-theme-style="material2"] .settings-gear-btn {
+  background-color: #1976d2 !important;
+  color: #ffffff !important;
+  border-radius: 50% !important;
+  width: 48px;
+  height: 48px;
+  box-shadow: 0 3px 5px -1px rgba(0,0,0,0.2),
+              0 6px 10px 0 rgba(0,0,0,0.14),
+              0 1px 18px 0 rgba(0,0,0,0.12) !important;
+  font-size: 1.25rem;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+  bottom: 24px;
+  right: 24px;
+}
+
+html[data-theme-style="material2"] .settings-gear-btn:hover {
+  background-color: #1565c0 !important;
+  color: #ffffff !important;
+  box-shadow: 0 5px 5px -3px rgba(0,0,0,0.2),
+              0 8px 10px 1px rgba(0,0,0,0.14),
+              0 3px 14px 2px rgba(0,0,0,0.12) !important;
+}
+
+html[data-theme-style="material2"] .settings-gear-btn:active {
+  background-color: #0d47a1 !important;
+  color: #ffffff !important;
+  box-shadow: 0 7px 8px -4px rgba(0,0,0,0.2),
+              0 12px 17px 2px rgba(0,0,0,0.14),
+              0 5px 22px 4px rgba(0,0,0,0.12) !important;
+}
+
+/* Light theme overrides for Material FAB */
+html[data-theme-style="material2"][data-bs-theme="light"] .settings-gear-btn {
+  background-color: #1976d2 !important;
+  color: #ffffff !important;
+}
+
+/* Light mode overrides for back button text color and border */
+html[data-bs-theme="light"] #titlebar-back {
+  color: #212529 !important;
+  border: 1px solid rgba(0, 0, 0, 0.24) !important;
+}
+html[data-bs-theme="light"] #titlebar-back:hover {
+  background-color: rgba(0, 0, 0, 0.08) !important;
+}
+
+/* Hover shadow elevation for contained and outlined buttons in Material mode */
+html[data-theme-style="material2"] .btn:not(.btn-link):not(.modal-footer .btn):hover {
+  box-shadow: 0 2px 4px -1px rgba(0,0,0,0.2),
+              0 4px 5px 0 rgba(0,0,0,0.14),
+              0 1px 10px 0 rgba(0,0,0,0.12) !important;
+}
+
+/* Embedded progress bar in button background */
+.btn-progress-active {
+  position: relative !important;
+  background-clip: padding-box !important;
+  background-image: linear-gradient(
+    to right,
+    rgba(13, 110, 253, 0.24) var(--btn-progress, 0%),
+    transparent var(--btn-progress, 0%)
+  ) !important;
+}
+
+.btn-primary.btn-progress-active {
+  background-image: linear-gradient(
+    to right,
+    rgba(255, 255, 255, 0.24) var(--btn-progress, 0%),
+    rgba(255, 255, 255, 0) var(--btn-progress, 0%)
+  ) !important;
+}
+
+/* Material theme active progress */
+html[data-theme-style="material2"] .btn-progress-active {
+  background-image: linear-gradient(
+    to right,
+    rgba(25, 118, 210, 0.24) var(--btn-progress, 0%),
+    transparent var(--btn-progress, 0%)
+  ) !important;
+  transition: none !important; /* disable transitions during active progress updates to prevent delay */
+}
+
+html[data-theme-style="material2"][data-bs-theme="light"] .btn-progress-active {
+  background-image: linear-gradient(
+    to right,
+    rgba(25, 118, 210, 0.16) var(--btn-progress, 0%),
+    transparent var(--btn-progress, 0%)
+  ) !important;
+  transition: none !important;
+}
+
+/* Contained buttons in Material mode */
+html[data-theme-style="material2"] .btn-primary.btn-progress-active,
+html[data-theme-style="material2"] .btn-danger.btn-progress-active,
+html[data-theme-style="material2"] .btn-warning.btn-progress-active,
+html[data-theme-style="material2"] .btn-success.btn-progress-active {
+  background-image: linear-gradient(
+    to right,
+    rgba(255, 255, 255, 0.24) var(--btn-progress, 0%),
+    rgba(255, 255, 255, 0) var(--btn-progress, 0%)
+  ) !important;
+}
+
+/* --- MD2 Fixed Footer Drop Shadow --- */
+html[data-theme-style="material2"] #options-view > .flex-shrink-0,
+html[data-theme-style="material2"] #manage-tools-view > .flex-shrink-0 {
+  position: relative !important;
+  z-index: 10 !important;
+  box-shadow: 0 -3px 10px rgba(0, 0, 0, 0.16) !important;
+}
+
+/* Material Icons code mapping for check updates icon (vertical arrows) */
+html[data-theme-style="material2"] .bi-arrow-down-up::before {
+  content: "\e8d5" !important; /* swap_vert icon */
+}
+
+/* URL input sanitised flash animation */
+.url-cleaned-flash {
+  animation: url-flash-green 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes url-flash-green {
+  0% {
+    background-color: rgba(46, 204, 113, 0.15) !important;
+    box-shadow: 0 0 0 0.2rem rgba(46, 204, 113, 0.4) !important;
+    border-color: #2ecc71 !important;
+  }
+  100% {
+    background-color: transparent;
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+

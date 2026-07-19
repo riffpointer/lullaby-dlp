@@ -165,7 +165,74 @@ fn default_ytdlp_url() -> String {
     }
 }
 
-fn download_ytdlp_binary(dest: &std::path::Path, custom_url: Option<String>) -> Result<(), String> {
+fn run_curl_with_progress(
+    app_handle: &tauri::AppHandle,
+    tool_name: &str,
+    url: &str,
+    dest_path: &std::path::Path,
+    start_pct: f32,
+    end_pct: f32,
+) -> Result<(), String> {
+    use std::io::Read;
+    use std::io::BufReader;
+    use std::process::{Command, Stdio};
+
+    let dest_str = dest_path.to_str().ok_or("Invalid destination path")?;
+
+    // Run curl with --progress-bar (-#) and -L (follow redirects)
+    let mut child = Command::new("curl")
+        .args(&["-L", "-#", "-o", dest_str, url])
+        .stdout(Stdio::null())
+        .stderr(Stdio::piped())
+        .spawn()
+        .map_err(|e| format!("Failed to spawn curl: {}", e))?;
+
+    let stderr = child.stderr.take().ok_or("Failed to open curl stderr")?;
+    let reader = BufReader::new(stderr);
+
+    let mut buffer = Vec::new();
+    for byte in reader.bytes() {
+        let byte = match byte {
+            Ok(b) => b,
+            Err(_) => break,
+        };
+
+        if byte == b'\r' || byte == b'\n' {
+            if !buffer.is_empty() {
+                if let Ok(line) = String::from_utf8(buffer.clone()) {
+                    let trimmed = line.trim();
+                    if !trimmed.is_empty() {
+                        // Parse percentage from line, e.g. "## 25.1%" or "100.0%"
+                        if let Some(pct_idx) = trimmed.rfind('%') {
+                            let start_idx = trimmed[..pct_idx].rfind(|c: char| c.is_whitespace() || c == '#').unwrap_or(0);
+                            let pct_str = trimmed[start_idx..pct_idx].trim().replace("#", "");
+                            if let Ok(parsed_pct) = pct_str.parse::<f32>() {
+                                let scaled_pct = start_pct + (parsed_pct * (end_pct - start_pct) / 100.0);
+                                let _ = app_handle.emit("install-progress", InstallProgress {
+                                    percentage: scaled_pct,
+                                    message: format!("Downloading {}...", tool_name),
+                                    status: "downloading".to_string(),
+                                });
+                            }
+                        }
+                    }
+                }
+                buffer.clear();
+            }
+        } else {
+            buffer.push(byte);
+        }
+    }
+
+    let status = child.wait().map_err(|e| format!("curl process wait error: {}", e))?;
+    if !status.success() {
+        return Err(format!("Download failed with exit code {}", status));
+    }
+
+    Ok(())
+}
+
+fn download_ytdlp_binary(app_handle: &tauri::AppHandle, dest: &std::path::Path, custom_url: Option<String>) -> Result<(), String> {
     if let Some(parent) = dest.parent() {
         std::fs::create_dir_all(parent).map_err(|e| e.to_string())?;
     }
@@ -180,15 +247,7 @@ fn download_ytdlp_binary(dest: &std::path::Path, custom_url: Option<String>) -> 
         default_ytdlp_url()
     };
 
-    let output = std::process::Command::new("curl")
-        .args(&["-L", "-o", dest.to_str().ok_or("Invalid path")?, &url])
-        .output()
-        .map_err(|e| format!("Failed to run curl: {}", e))?;
-
-    if !output.status.success() {
-        let stderr = String::from_utf8_lossy(&output.stderr);
-        return Err(format!("curl failed with status {}: {}", output.status, stderr));
-    }
+    run_curl_with_progress(app_handle, "yt-dlp", &url, dest, 10.0, 95.0)?;
 
     #[cfg(not(target_os = "windows"))]
     {
@@ -338,7 +397,7 @@ async fn install_ytdlp(app_handle: tauri::AppHandle, custom_url: Option<String>)
         status: "downloading".to_string(),
     });
 
-    if let Err(e) = download_ytdlp_binary(&ytdlp_path, custom_url) {
+    if let Err(e) = download_ytdlp_binary(&app_handle, &ytdlp_path, custom_url) {
         let _ = app_handle.emit("install-progress", InstallProgress {
             percentage: 0.0,
             message: format!("Failed to download yt-dlp: {}", e),
@@ -379,17 +438,9 @@ async fn install_tool(app_handle: tauri::AppHandle, name: String, custom_url: Op
             status: "downloading".to_string(),
         });
 
-        // Download zip with curl (native, no PowerShell)
+        // Download zip with curl (native, no PowerShell) with progress
         let temp_zip = std::env::temp_dir().join("deno.zip");
-        let curl_output = std::process::Command::new("curl")
-            .args(&["-L", "-o", temp_zip.to_str().ok_or("Invalid temp path")?, url])
-            .output()
-            .map_err(|e| format!("Failed to run curl: {}", e))?;
-
-        if !curl_output.status.success() {
-            let stderr = String::from_utf8_lossy(&curl_output.stderr);
-            return Err(format!("Download failed: {}", stderr));
-        }
+        run_curl_with_progress(&app_handle, "Deno", url, &temp_zip, 10.0, 60.0)?;
 
         let _ = app_handle.emit("install-progress", InstallProgress {
             percentage: 60.0,
@@ -446,17 +497,9 @@ async fn install_tool(app_handle: tauri::AppHandle, name: String, custom_url: Op
             status: "downloading".to_string(),
         });
 
-        // Download zip with curl (native, no PowerShell)
+        // Download zip with curl (native, no PowerShell) with progress
         let temp_zip = std::env::temp_dir().join("ffmpeg.zip");
-        let curl_output = std::process::Command::new("curl")
-            .args(&["-L", "-o", temp_zip.to_str().ok_or("Invalid temp path")?, url])
-            .output()
-            .map_err(|e| format!("Failed to run curl: {}", e))?;
-
-        if !curl_output.status.success() {
-            let stderr = String::from_utf8_lossy(&curl_output.stderr);
-            return Err(format!("Download failed: {}", stderr));
-        }
+        run_curl_with_progress(&app_handle, "FFmpeg", url, &temp_zip, 10.0, 60.0)?;
 
         let _ = app_handle.emit("install-progress", InstallProgress {
             percentage: 60.0,

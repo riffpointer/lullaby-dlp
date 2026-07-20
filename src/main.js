@@ -1,6 +1,20 @@
 const { invoke } = window.__TAURI__.core;
 const { listen } = window.__TAURI__.event;
 
+const appStorage = {
+  data: {},
+  getItem(key) { return this.data[key] !== undefined ? String(this.data[key]) : null; },
+  setItem(key, value) { this.data[key] = String(value); this.save(); },
+  removeItem(key) { delete this.data[key]; this.save(); },
+  async init() {
+    try { this.data = await invoke("load_config"); } catch(e) {}
+  },
+  save() {
+    invoke("save_config", { config: this.data }).catch(console.error);
+  }
+};
+
+
 let downloadForm, urlInput, btnDownload;
 let btnMoreOptions;
 let progressContainer, progressBar;
@@ -13,37 +27,37 @@ let titlebarBack, breadcrumbList;
 let currentView = "home";
 let isNavigating = false;
 
-// Config state with LocalStorage defaults
-let customDir = localStorage.getItem("lullaby_custom_dir") || "";
-let customAudioDir = localStorage.getItem("lullaby_custom_audio_dir") || "";
-let useSameDir = localStorage.getItem("lullaby_use_same_dir") !== "false";
-let resolution = localStorage.getItem("lullaby_resolution") || "best";
-let downloadSubs = localStorage.getItem("lullaby_download_subs") === "true";
-let bypassGeo = localStorage.getItem("lullaby_bypass_geo") === "true";
-let embedThumbnail = localStorage.getItem("lullaby_embed_thumbnail") === "true";
-let embedMetadata = localStorage.getItem("lullaby_embed_metadata") === "true";
-let sponsorblockRemove = localStorage.getItem("lullaby_sponsorblock_remove") === "true";
-let splitChapters = localStorage.getItem("lullaby_split_chapters") === "true";
-let customArgs = localStorage.getItem("lullaby_custom_args") || "";
-let audioFormat = localStorage.getItem("lullaby_audio_format") || "best";
-let audioQuality = localStorage.getItem("lullaby_audio_quality") || "0";
-let keepVideo = localStorage.getItem("lullaby_keep_video") === "true";
-let preferFreeFormats = localStorage.getItem("lullaby_prefer_free_formats") === "true";
+// Config state
+let customDir = "";
+let customAudioDir = "";
+let useSameDir = true;
+let resolution = "best";
+let downloadSubs = false;
+let bypassGeo = false;
+let embedThumbnail = false;
+let embedMetadata = false;
+let sponsorblockRemove = false;
+let splitChapters = false;
+let customArgs = "";
+let audioFormat = "best";
+let audioQuality = "0";
+let keepVideo = false;
+let preferFreeFormats = false;
 
 // Download operation tracking state
 let isDownloading = false;
 let confirmExitModal, confirmStopModal, confirmResetModal, browserChoiceModal, downloadCompleteModal, errorModal, aboutModal;
 let lastDownloadResult = null;
 
-// Theme state with LocalStorage defaults
-let themeMode = localStorage.getItem("lullaby_theme_mode") || "dark";
-let themeStyle = localStorage.getItem("lullaby_theme_style") || "bootstrap";
+// Theme state
+let themeMode = "dark";
+let themeStyle = "bootstrap";
 
-// New settings state with LocalStorage defaults
-let concurrentDownloads = parseInt(localStorage.getItem("lullaby_concurrent_downloads")) || 1;
-let speedLimit = localStorage.getItem("lullaby_speed_limit") || "best";
-let autoResume = localStorage.getItem("lullaby_auto_resume") === "true";
-let checkUpdatesStartup = localStorage.getItem("lullaby_check_updates_startup") === "true";
+// New settings state
+let concurrentDownloads = 1;
+let speedLimit = "best";
+let autoResume = false;
+let checkUpdatesStartup = false;
 
 // Custom folder picker state
 let pickerPath = "";
@@ -51,6 +65,30 @@ let parentPath = null;
 let pickerTarget = "video";
 
 window.addEventListener("DOMContentLoaded", async () => {
+  await appStorage.init();
+  
+  customDir = appStorage.getItem("lullaby_custom_dir") || "";
+  customAudioDir = appStorage.getItem("lullaby_custom_audio_dir") || "";
+  useSameDir = appStorage.getItem("lullaby_use_same_dir") !== "false";
+  resolution = appStorage.getItem("lullaby_resolution") || "best";
+  downloadSubs = appStorage.getItem("lullaby_download_subs") === "true";
+  bypassGeo = appStorage.getItem("lullaby_bypass_geo") === "true";
+  embedThumbnail = appStorage.getItem("lullaby_embed_thumbnail") === "true";
+  embedMetadata = appStorage.getItem("lullaby_embed_metadata") === "true";
+  sponsorblockRemove = appStorage.getItem("lullaby_sponsorblock_remove") === "true";
+  splitChapters = appStorage.getItem("lullaby_split_chapters") === "true";
+  customArgs = appStorage.getItem("lullaby_custom_args") || "";
+  audioFormat = appStorage.getItem("lullaby_audio_format") || "best";
+  audioQuality = appStorage.getItem("lullaby_audio_quality") || "0";
+  keepVideo = appStorage.getItem("lullaby_keep_video") === "true";
+  preferFreeFormats = appStorage.getItem("lullaby_prefer_free_formats") === "true";
+  themeMode = appStorage.getItem("lullaby_theme_mode") || "dark";
+  themeStyle = appStorage.getItem("lullaby_theme_style") || "bootstrap";
+  concurrentDownloads = parseInt(appStorage.getItem("lullaby_concurrent_downloads")) || 1;
+  speedLimit = appStorage.getItem("lullaby_speed_limit") || "best";
+  autoResume = appStorage.getItem("lullaby_auto_resume") === "true";
+  checkUpdatesStartup = appStorage.getItem("lullaby_check_updates_startup") === "true";
+
   // Bind custom titlebar controls
   let appWindow = null;
   try {
@@ -240,7 +278,7 @@ window.addEventListener("DOMContentLoaded", async () => {
   terminalOutput = document.getElementById("terminal-output");
 
   // Load saved format selection checked state
-  const savedFormat = localStorage.getItem("lullaby_format_type");
+  const savedFormat = appStorage.getItem("lullaby_format_type");
   if (savedFormat === "audio") {
     document.getElementById("fmt-audio").checked = true;
   } else {
@@ -250,17 +288,17 @@ window.addEventListener("DOMContentLoaded", async () => {
   // Save format choice automatically on change
   document.querySelectorAll('input[name="format-type"]').forEach((radio) => {
     radio.addEventListener("change", (e) => {
-      localStorage.setItem("lullaby_format_type", e.target.value);
+      appStorage.setItem("lullaby_format_type", e.target.value);
     });
   });
 
   // Restore last entered URL
-  const savedUrl = localStorage.getItem("lullaby_last_url");
+  const savedUrl = appStorage.getItem("lullaby_last_url");
   if (savedUrl) urlInput.value = savedUrl;
 
   // Save URL on every keystroke
   urlInput.addEventListener("input", () => {
-    localStorage.setItem("lullaby_last_url", urlInput.value);
+    appStorage.setItem("lullaby_last_url", urlInput.value);
   });
 
   // Strip tracking/metadata params on paste
@@ -269,7 +307,7 @@ window.addEventListener("DOMContentLoaded", async () => {
     const raw = (e.clipboardData || window.clipboardData).getData("text").trim();
     const cleaned = sanitizeUrl(raw);
     urlInput.value = cleaned;
-    localStorage.setItem("lullaby_last_url", cleaned);
+    appStorage.setItem("lullaby_last_url", cleaned);
     // Flash green if anything was actually stripped
     if (cleaned !== raw) {
       urlInput.classList.add("url-cleaned-flash");
@@ -432,18 +470,18 @@ window.addEventListener("DOMContentLoaded", async () => {
   const ffmpegCustomUrlInput = document.getElementById("ffmpeg-custom-url");
   const denoCustomUrlInput = document.getElementById("deno-custom-url");
 
-  ytdlpCustomUrlInput.value = localStorage.getItem("lullaby_ytdlp_custom_url") || "";
-  ffmpegCustomUrlInput.value = localStorage.getItem("lullaby_ffmpeg_custom_url") || "";
-  denoCustomUrlInput.value = localStorage.getItem("lullaby_deno_custom_url") || "";
+  ytdlpCustomUrlInput.value = appStorage.getItem("lullaby_ytdlp_custom_url") || "";
+  ffmpegCustomUrlInput.value = appStorage.getItem("lullaby_ffmpeg_custom_url") || "";
+  denoCustomUrlInput.value = appStorage.getItem("lullaby_deno_custom_url") || "";
 
   ytdlpCustomUrlInput.addEventListener("input", (e) => {
-    localStorage.setItem("lullaby_ytdlp_custom_url", e.target.value.trim());
+    appStorage.setItem("lullaby_ytdlp_custom_url", e.target.value.trim());
   });
   ffmpegCustomUrlInput.addEventListener("input", (e) => {
-    localStorage.setItem("lullaby_ffmpeg_custom_url", e.target.value.trim());
+    appStorage.setItem("lullaby_ffmpeg_custom_url", e.target.value.trim());
   });
   denoCustomUrlInput.addEventListener("input", (e) => {
-    localStorage.setItem("lullaby_deno_custom_url", e.target.value.trim());
+    appStorage.setItem("lullaby_deno_custom_url", e.target.value.trim());
   });
 
   // Installer triggers for all tools inside Manage Tools dialog
@@ -488,7 +526,7 @@ window.addEventListener("DOMContentLoaded", async () => {
   document.querySelectorAll('input[name="theme-mode"]').forEach((radio) => {
     radio.addEventListener("change", (e) => {
       themeMode = e.target.value;
-      localStorage.setItem("lullaby_theme_mode", themeMode);
+      appStorage.setItem("lullaby_theme_mode", themeMode);
       applyThemeMode(themeMode);
     });
   });
@@ -497,7 +535,7 @@ window.addEventListener("DOMContentLoaded", async () => {
   document.querySelectorAll('input[name="theme-style"]').forEach((radio) => {
     radio.addEventListener("change", (e) => {
       themeStyle = e.target.value;
-      localStorage.setItem("lullaby_theme_style", themeStyle);
+      appStorage.setItem("lullaby_theme_style", themeStyle);
       applyThemeStyle(themeStyle);
     });
   });
@@ -505,22 +543,22 @@ window.addEventListener("DOMContentLoaded", async () => {
   // Bind and save new settings
   document.getElementById("concurrent-downloads-select").addEventListener("change", (e) => {
     concurrentDownloads = parseInt(e.target.value);
-    localStorage.setItem("lullaby_concurrent_downloads", concurrentDownloads);
+    appStorage.setItem("lullaby_concurrent_downloads", concurrentDownloads);
   });
 
   document.getElementById("speed-limit-select").addEventListener("change", (e) => {
     speedLimit = e.target.value;
-    localStorage.setItem("lullaby_speed_limit", speedLimit);
+    appStorage.setItem("lullaby_speed_limit", speedLimit);
   });
 
   document.getElementById("auto-resume-check").addEventListener("change", (e) => {
     autoResume = e.target.checked;
-    localStorage.setItem("lullaby_auto_resume", autoResume);
+    appStorage.setItem("lullaby_auto_resume", autoResume);
   });
 
   document.getElementById("check-updates-startup-check").addEventListener("change", (e) => {
     checkUpdatesStartup = e.target.checked;
-    localStorage.setItem("lullaby_check_updates_startup", checkUpdatesStartup);
+    appStorage.setItem("lullaby_check_updates_startup", checkUpdatesStartup);
   });
 
   // App Updates flow setup
@@ -597,7 +635,7 @@ window.addEventListener("DOMContentLoaded", async () => {
   initHeroTitleAnimation();
 
   // Restore last view — navigate silently without slide animation
-  const savedView = localStorage.getItem("lullaby_last_view");
+  const savedView = appStorage.getItem("lullaby_last_view");
   if (savedView && savedView !== "home") {
     // Determine correct direction based on view hierarchy
     const viewOrder = ["home", "options", "tools", "settings", "updates"];
@@ -655,21 +693,21 @@ function saveOptionsData() {
   preferFreeFormats = document.getElementById("prefer-free-formats-check").checked;
 
   // Persist variables in LocalStorage
-  localStorage.setItem("lullaby_custom_dir", customDir);
-  localStorage.setItem("lullaby_custom_audio_dir", customAudioDir);
-  localStorage.setItem("lullaby_use_same_dir", useSameDir);
-  localStorage.setItem("lullaby_resolution", resolution);
-  localStorage.setItem("lullaby_download_subs", downloadSubs);
-  localStorage.setItem("lullaby_bypass_geo", bypassGeo);
-  localStorage.setItem("lullaby_embed_thumbnail", embedThumbnail);
-  localStorage.setItem("lullaby_embed_metadata", embedMetadata);
-  localStorage.setItem("lullaby_sponsorblock_remove", sponsorblockRemove);
-  localStorage.setItem("lullaby_split_chapters", splitChapters);
-  localStorage.setItem("lullaby_custom_args", customArgs);
-  localStorage.setItem("lullaby_audio_format", audioFormat);
-  localStorage.setItem("lullaby_audio_quality", audioQuality);
-  localStorage.setItem("lullaby_keep_video", keepVideo);
-  localStorage.setItem("lullaby_prefer_free_formats", preferFreeFormats);
+  appStorage.setItem("lullaby_custom_dir", customDir);
+  appStorage.setItem("lullaby_custom_audio_dir", customAudioDir);
+  appStorage.setItem("lullaby_use_same_dir", useSameDir);
+  appStorage.setItem("lullaby_resolution", resolution);
+  appStorage.setItem("lullaby_download_subs", downloadSubs);
+  appStorage.setItem("lullaby_bypass_geo", bypassGeo);
+  appStorage.setItem("lullaby_embed_thumbnail", embedThumbnail);
+  appStorage.setItem("lullaby_embed_metadata", embedMetadata);
+  appStorage.setItem("lullaby_sponsorblock_remove", sponsorblockRemove);
+  appStorage.setItem("lullaby_split_chapters", splitChapters);
+  appStorage.setItem("lullaby_custom_args", customArgs);
+  appStorage.setItem("lullaby_audio_format", audioFormat);
+  appStorage.setItem("lullaby_audio_quality", audioQuality);
+  appStorage.setItem("lullaby_keep_video", keepVideo);
+  appStorage.setItem("lullaby_prefer_free_formats", preferFreeFormats);
 }
 
 function resetAllOptions() {
@@ -735,26 +773,26 @@ function resetAllOptions() {
   document.getElementById("ffmpeg-custom-url").value = "";
   document.getElementById("deno-custom-url").value = "";
 
-  // Clear all localStorage keys (except tool install URLs cleared below)
-  localStorage.removeItem("lullaby_custom_dir");
-  localStorage.removeItem("lullaby_custom_audio_dir");
-  localStorage.removeItem("lullaby_use_same_dir");
-  localStorage.removeItem("lullaby_resolution");
-  localStorage.removeItem("lullaby_download_subs");
-  localStorage.removeItem("lullaby_bypass_geo");
-  localStorage.removeItem("lullaby_embed_thumbnail");
-  localStorage.removeItem("lullaby_embed_metadata");
-  localStorage.removeItem("lullaby_sponsorblock_remove");
-  localStorage.removeItem("lullaby_split_chapters");
-  localStorage.removeItem("lullaby_custom_args");
-  localStorage.removeItem("lullaby_audio_format");
-  localStorage.removeItem("lullaby_audio_quality");
-  localStorage.removeItem("lullaby_keep_video");
-  localStorage.removeItem("lullaby_prefer_free_formats");
-  localStorage.removeItem("lullaby_format_type");
-  localStorage.removeItem("lullaby_ytdlp_custom_url");
-  localStorage.removeItem("lullaby_ffmpeg_custom_url");
-  localStorage.removeItem("lullaby_deno_custom_url");
+  // Clear all appStorage keys (except tool install URLs cleared below)
+  appStorage.removeItem("lullaby_custom_dir");
+  appStorage.removeItem("lullaby_custom_audio_dir");
+  appStorage.removeItem("lullaby_use_same_dir");
+  appStorage.removeItem("lullaby_resolution");
+  appStorage.removeItem("lullaby_download_subs");
+  appStorage.removeItem("lullaby_bypass_geo");
+  appStorage.removeItem("lullaby_embed_thumbnail");
+  appStorage.removeItem("lullaby_embed_metadata");
+  appStorage.removeItem("lullaby_sponsorblock_remove");
+  appStorage.removeItem("lullaby_split_chapters");
+  appStorage.removeItem("lullaby_custom_args");
+  appStorage.removeItem("lullaby_audio_format");
+  appStorage.removeItem("lullaby_audio_quality");
+  appStorage.removeItem("lullaby_keep_video");
+  appStorage.removeItem("lullaby_prefer_free_formats");
+  appStorage.removeItem("lullaby_format_type");
+  appStorage.removeItem("lullaby_ytdlp_custom_url");
+  appStorage.removeItem("lullaby_ffmpeg_custom_url");
+  appStorage.removeItem("lullaby_deno_custom_url");
 
   // Reset new settings state
   concurrentDownloads = 1;
@@ -772,10 +810,10 @@ function resetAllOptions() {
   document.getElementById("concurrent-downloads-select").dispatchEvent(new Event('change', { bubbles: true }));
   document.getElementById("speed-limit-select").dispatchEvent(new Event('change', { bubbles: true }));
 
-  localStorage.removeItem("lullaby_concurrent_downloads");
-  localStorage.removeItem("lullaby_speed_limit");
-  localStorage.removeItem("lullaby_auto_resume");
-  localStorage.removeItem("lullaby_check_updates_startup");
+  appStorage.removeItem("lullaby_concurrent_downloads");
+  appStorage.removeItem("lullaby_speed_limit");
+  appStorage.removeItem("lullaby_auto_resume");
+  appStorage.removeItem("lullaby_check_updates_startup");
 }
 
 const BREADCRUMB_TRAILS = {
@@ -948,7 +986,7 @@ function showView(targetViewId, direction) {
   }
 
   currentView = targetViewId;
-  localStorage.setItem("lullaby_last_view", targetViewId);
+  appStorage.setItem("lullaby_last_view", targetViewId);
 
   // Animate slide-fade transitions
   const fromEl = fromViewObj.el;
@@ -1353,16 +1391,19 @@ async function triggerDownload() {
 
   await new Promise(r => setTimeout(r, 280));
 
+  let playlistProgressStr = "";
   // Hook into background Rust stdout channel
   const unlisten = await listen("download-progress", (event) => {
     const p = event.payload;
-    if (p.status === "downloading") {
+    if (p.status === "playlist_progress") {
+      playlistProgressStr = p.total_size;
+    } else if (p.status === "downloading") {
       const pct = Math.round(p.percentage);
       progressBar.style.width = `${pct}%`;
-      document.getElementById("download-progress-percent").textContent = `${pct}%`;
+      document.getElementById("download-progress-percent").textContent = playlistProgressStr ? `${pct}% (${playlistProgressStr})` : `${pct}%`;
     } else if (p.status === "finished") {
       progressBar.style.width = "100%";
-      document.getElementById("download-progress-percent").textContent = "100%";
+      document.getElementById("download-progress-percent").textContent = playlistProgressStr ? `100% (${playlistProgressStr})` : `100%`;
     }
     if (p.message) {
       terminalOutput.textContent += p.message + "\n";
@@ -1404,9 +1445,29 @@ async function triggerDownload() {
     const thumbPlaceholder = document.getElementById("dl-thumb-placeholder");
     const dlTitle = document.getElementById("dl-title");
     const dlSite = document.getElementById("dl-site");
+    const playlistContainer = document.getElementById("dl-playlist-container");
+    const playlistList = document.getElementById("dl-playlist-list");
+    
     dlTitle.textContent = result.title || "Unknown";
     dlTitle.title = result.title || "";
     dlSite.textContent = result.site ? `From ${result.site}` : "";
+    
+    if (result.playlist_files && result.playlist_files.length > 1) {
+      dlTitle.textContent = result.playlist_files.length + " files downloaded";
+      playlistList.innerHTML = "";
+      result.playlist_files.forEach(file => {
+        const li = document.createElement("li");
+        li.className = "list-group-item bg-dark text-light border-secondary text-truncate py-1";
+        const parts = file.split(/[\\/]/);
+        li.textContent = parts[parts.length - 1];
+        li.title = file;
+        playlistList.appendChild(li);
+      });
+      playlistContainer.classList.remove("d-none");
+    } else {
+      playlistContainer.classList.add("d-none");
+    }
+
     thumbImg.classList.add("d-none");
     thumbPlaceholder.classList.remove("d-none");
     if (result.thumbnail_path) {
@@ -1420,7 +1481,7 @@ async function triggerDownload() {
     downloadCompleteModal.show();
     // Clear saved URL — download succeeded, don't re-fill on next launch
     urlInput.value = "";
-    localStorage.removeItem("lullaby_last_url");
+    appStorage.removeItem("lullaby_last_url");
   } catch (err) {
     terminalOutput.textContent += `\n[Error] ${err}\n`;      if (!String(err).toLowerCase().includes("cancel")) {
         showErrorModal("Download Failed", String(err));

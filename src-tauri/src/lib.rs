@@ -46,6 +46,7 @@ struct DownloadResult {
     thumbnail_path: String,
     title: String,
     site: String,
+    playlist_files: Vec<String>,
 }
 
 #[derive(serde::Deserialize)]
@@ -259,6 +260,22 @@ fn download_ytdlp_binary(app_handle: &tauri::AppHandle, dest: &std::path::Path, 
 }
 
 fn parse_progress_line(line: &str) -> Option<ProgressPayload> {
+    if line.starts_with("[download] Downloading video ") {
+        let parts: Vec<&str> = line.split_whitespace().collect();
+        if parts.len() >= 6 && parts[4] == "of" {
+            let current = parts[3].parse::<f32>().unwrap_or(0.0);
+            let total = parts[5].parse::<f32>().unwrap_or(1.0);
+            let total_str = format!("Video {} of {}", parts[3], parts[5]);
+            return Some(ProgressPayload {
+                percentage: (current / total) * 100.0,
+                total_size: total_str,
+                speed: "".to_string(),
+                eta: "".to_string(),
+                status: "playlist_progress".to_string(),
+                message: line.to_string(),
+            });
+        }
+    }
     if !line.starts_with("[download]") {
         return None;
     }
@@ -675,8 +692,8 @@ async fn download_video(
     let app_handle_clone = app_handle.clone();
 
     // Shared state for tracking destination file
-    let dest_file: std::sync::Arc<Mutex<Option<String>>> = std::sync::Arc::new(Mutex::new(None));
-    let dest_file_clone = dest_file.clone();
+    let dest_files: std::sync::Arc<std::sync::Mutex<Vec<String>>> = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+    let dest_files_clone = dest_files.clone();
 
     // Spawn a thread to read output
     let reader_thread = std::thread::spawn(move || {
@@ -685,15 +702,23 @@ async fn download_video(
             // Capture destination file path from yt-dlp output
             let trimmed = line.trim();
             if let Some(path) = trimmed.strip_prefix("[download] Destination: ") {
-                let mut guard = dest_file_clone.lock().unwrap();
-                *guard = Some(path.to_string());
+                let mut guard = dest_files_clone.lock().unwrap();
+                guard.push(path.to_string());
             } else if let Some(path) = trimmed.strip_prefix("[Merger] Merging formats into \"") {
                 let path = path.trim_end_matches('"');
-                let mut guard = dest_file_clone.lock().unwrap();
-                *guard = Some(path.to_string());
+                let mut guard = dest_files_clone.lock().unwrap();
+                guard.push(path.to_string());
             } else if let Some(path) = trimmed.strip_prefix("[ExtractAudio] Destination: ") {
-                let mut guard = dest_file_clone.lock().unwrap();
-                *guard = Some(path.to_string());
+                let mut guard = dest_files_clone.lock().unwrap();
+                guard.push(path.to_string());
+            } else if let Some(path_and_rest) = trimmed.strip_prefix("[download] ") {
+                if let Some(path) = path_and_rest.strip_suffix(" has already been downloaded") {
+                    let mut guard = dest_files_clone.lock().unwrap();
+                    guard.push(path.to_string());
+                } else if let Some(path) = path_and_rest.strip_suffix(" has already been downloaded and merged") {
+                    let mut guard = dest_files_clone.lock().unwrap();
+                    guard.push(path.to_string());
+                }
             }
 
             // Parse line and emit progress
@@ -729,7 +754,12 @@ async fn download_video(
     }
 
     // Build result
-    let file_path = dest_file.lock().unwrap().clone().unwrap_or_default();
+    let mut all_files = dest_files.lock().unwrap().clone();
+    all_files.retain(|f| std::path::Path::new(f).exists());
+    all_files.sort();
+    all_files.dedup();
+    let file_path = all_files.last().cloned().unwrap_or_default();
+    let playlist_files = all_files.clone();
 
     // Derive thumbnail path: same base stem, try common extensions
     let thumbnail_path = if !file_path.is_empty() {
@@ -780,7 +810,7 @@ async fn download_video(
         url_str.split('/').nth(2).unwrap_or("Unknown").to_string()
     };
 
-    Ok(DownloadResult { file_path, thumbnail_path, title, site })
+    Ok(DownloadResult { file_path, thumbnail_path, title, site, playlist_files })
 }
 
 #[tauri::command]
@@ -1073,6 +1103,35 @@ fn create_new_folder(parent: String, name: String) -> Result<String, String> {
     Ok(path.to_string_lossy().to_string())
 }
 
+#[tauri::command]
+fn load_config(app_handle: tauri::AppHandle) -> std::collections::HashMap<String, String> {
+    use tauri::Manager;
+    let mut path = app_handle.path().local_data_dir().unwrap_or_else(|_| std::path::PathBuf::from("."));
+    path.push("RPSoft");
+    path.push("LullabyDLP");
+    path.push("config.json");
+    if let Ok(data) = std::fs::read_to_string(&path) {
+        if let Ok(config) = serde_json::from_str(&data) {
+            return config;
+        }
+    }
+    std::collections::HashMap::new()
+}
+
+#[tauri::command]
+fn save_config(app_handle: tauri::AppHandle, config: std::collections::HashMap<String, String>) -> Result<(), String> {
+    use tauri::Manager;
+    let mut path = app_handle.path().local_data_dir().map_err(|e| e.to_string())?;
+    path.push("RPSoft");
+    path.push("LullabyDLP");
+    std::fs::create_dir_all(&path).map_err(|e| e.to_string())?;
+    path.push("config.json");
+    
+    let data = serde_json::to_string_pretty(&config).map_err(|e| e.to_string())?;
+    std::fs::write(&path, data).map_err(|e| e.to_string())?;
+    Ok(())
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -1088,6 +1147,8 @@ pub fn run() {
             install_tool,
             read_dir,
             create_new_folder,
+            load_config,
+            save_config,
             cancel_download,
             close_app,
             open_browser_window,

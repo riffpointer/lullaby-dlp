@@ -53,24 +53,26 @@
     <!-- Home View Panel -->
     <div id="home-view"
       class="view-panel active d-flex flex-column justify-content-center align-items-center w-100 h-100 position-absolute start-0 top-0 p-4">
-      <div class="w-100" style="max-width: 500px;">
-        <form id="download-form">
-          <h1 id="hero-title">
-            <span class="char" style="--i: 1">L</span>
-            <span class="char" style="--i: 2">u</span>
-            <span class="char" style="--i: 3">l</span>
-            <span class="char" style="--i: 4">l</span>
-            <span class="char" style="--i: 5">a</span>
-            <span class="char" style="--i: 6">b</span>
-            <span class="char" style="--i: 7">y</span>
-            <span class="char" style="--i: 8">D</span>
-            <span class="char" style="--i: 9">L</span>
-            <span class="char" style="--i: 10">P</span>
-          </h1>
-          <p>Paste a URL in the bar below to download it!</p>
+      <div class="w-100 d-flex flex-column align-items-center" style="max-width: 900px;">
+        <form id="download-form" class="w-100 d-flex flex-column align-items-center">
+          <div class="w-100 text-center" style="max-width: 500px;">
+            <h1 id="hero-title">
+              <span class="char" style="--i: 1">L</span>
+              <span class="char" style="--i: 2">u</span>
+              <span class="char" style="--i: 3">l</span>
+              <span class="char" style="--i: 4">l</span>
+              <span class="char" style="--i: 5">a</span>
+              <span class="char" style="--i: 6">b</span>
+              <span class="char" style="--i: 7">y</span>
+              <span class="char" style="--i: 8">D</span>
+              <span class="char" style="--i: 9">L</span>
+              <span class="char" style="--i: 10">P</span>
+            </h1>
+            <p>Paste a URL in the bar below to download it!</p>
+          </div>
 
           <!-- URL Input & Trigger Group -->
-          <div class="input-group mb-3" id="url-input-container">
+          <div class="input-group mb-3 w-100" id="url-input-container">
             <input type="url" id="url-input" class="form-control" placeholder="URL" required autocomplete="off" />
             <button class="btn btn-primary" type="submit" id="btn-download">Download</button>
           </div>
@@ -78,7 +80,7 @@
 
 
           <!-- Format Selection Segmented Control -->
-          <div class="mb-3" id="format-selection-container">
+          <div class="mb-3 w-100" id="format-selection-container" style="max-width: 500px;">
             <input type="radio" class="segmented-input" name="format-type" id="fmt-video" value="video" checked
               autocomplete="off">
             <input type="radio" class="segmented-input" name="format-type" id="fmt-audio" value="audio"
@@ -95,7 +97,7 @@
           </div>
 
           <!-- More Options Link (underlined) -->
-          <div class="text-center" id="more-options-container">
+          <div class="text-center w-100" id="more-options-container" style="max-width: 500px;">
             <button class="btn btn-link btn-sm text-secondary text-decoration-underline" id="btn-more-options"
               type="button">
               More Options
@@ -103,7 +105,7 @@
           </div>
 
           <!-- Progress Bar (Initially Hidden) -->
-          <div class="mt-3 d-none d-flex align-items-center gap-2" id="progress-container">
+          <div class="mt-3 d-none d-flex align-items-center gap-2 w-100" id="progress-container">
             <div class="progress flex-grow-1" style="height: 20px;">
               <div id="download-progress-bar" class="progress-bar progress-bar-striped progress-bar-animated"
                 role="progressbar" style="width: 0%"></div>
@@ -112,7 +114,7 @@
           </div>
 
           <!-- Terminal Box for Logs in Accordion (Initially Hidden) -->
-          <div class="accordion mt-3 d-none" id="log-accordion">
+          <div class="accordion mt-3 d-none w-100 pb-5" id="log-accordion">
             <div class="accordion-item bg-dark border-secondary">
               <h2 class="accordion-header">
                 <button class="accordion-button bg-dark text-light border-0 shadow-none" type="button"
@@ -124,7 +126,7 @@
               <div id="collapseLogs" class="accordion-collapse collapse show" data-bs-parent="#log-accordion">
                 <div class="accordion-body p-0">
                   <pre id="terminal-output" class="bg-dark text-light p-3 border-0 overflow-y-auto mb-0"
-                    style="height: 150px; font-family: monospace; font-size: 0.85rem; white-space: pre-wrap; word-break: break-all;"></pre>
+                    style="height: 40vh; font-family: monospace; font-size: 0.85rem; white-space: pre-wrap; word-break: break-all;"></pre>
                 </div>
               </div>
             </div>
@@ -708,6 +710,11 @@
           <div class="px-4 py-3">
             <p id="dl-title" class="fw-semibold mb-1 text-truncate" style="font-size:1rem;" title=""></p>
             <p id="dl-site" class="text-secondary mb-0 small"></p>
+            <div id="dl-playlist-container" class="mt-2 d-none">
+              <p class="small text-secondary mb-1">Downloaded Videos:</p>
+              <ul id="dl-playlist-list" class="list-group list-group-flush border border-secondary rounded overflow-y-auto" style="max-height: 120px; font-size: 0.85rem;">
+              </ul>
+            </div>
           </div>
         </div>
         <div class="modal-footer border-secondary justify-content-between gap-2 flex-nowrap">
